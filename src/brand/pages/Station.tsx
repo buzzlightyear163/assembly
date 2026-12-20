@@ -1,6 +1,7 @@
-// A station (/c/:mint): one coin and the robot it builds. The big drawing, the parts list with sources and status,
-// the pot and where it lives, the chart and the log.
+// A station (/c/:mint): one coin and the robot it builds. The robot in 3D with its title block, the parts list with
+// sources and status, the pot and where it lives, the chart and the log.
 
+import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { usePoll, useCopy } from "../../lib/hooks";
 import { useSite } from "../../lib/site";
@@ -9,12 +10,11 @@ import { Avatar } from "../../components/Bits";
 import type { Coin } from "../../lib/api";
 import { ROBOTS, bomTotal, type Order } from "../../../shared/robots";
 import { BRAND } from "../../../shared/brand";
-import { Exploded } from "../drawing/Exploded";
-import { GEOMS } from "../drawing";
+import { Robot3D, type ViewMode } from "../three/Robot3D";
 import { money, pad } from "../fmt";
 import { COPY } from "../copy";
 import type { StationRow } from "./Floor";
-import { useNarrow } from "../Stage";
+import { ViewTools } from "../Stage";
 
 type Detail = { coin: Coin; station: StationRow | null; orders: Order[]; treasury: string | null; now: number };
 
@@ -35,7 +35,9 @@ export default function Station() {
   const { data, error } = usePoll<Detail>(`/api/coin?mint=${mint}`, 15_000);
   const { solUsd } = useSite();
   const { copy, copied } = useCopy();
-  const narrow = useNarrow();
+  const [mode, setMode] = useState<ViewMode>("build");
+  const [spin, setSpin] = useState(true);
+  const [resetKey, setResetKey] = useState(0);
 
   if (error && !data)
     return (
@@ -126,48 +128,105 @@ export default function Station() {
         </div>
         {st.own && <div className="notice">{COPY.coin.tokenNote}</div>}
 
-        <div className="sheet sta-sheet">
-          <div className="sheet-dw" style={narrow ? { aspectRatio: `${GEOMS[st.state.robot].compactBox[2]} / ${GEOMS[st.state.robot].compactBox[3]}`, height: "auto" } : undefined}>
-            <Exploded robot={r} geom={GEOMS[st.state.robot]} funded={s.funded} ordered={data.orders.map((o) => o.part)} toNext={next ? money(s.toNextUsd) : undefined} price={money} compact={narrow} />
+        <div className="sheet sta-sheet3">
+          <div className="sta-3d">
+            <Robot3D robot={st.state.robot} parts={r.parts} funded={s.funded} toNextUsd={s.toNextUsd} mode={mode} spin={spin} resetKey={resetKey} reserveRight={0} />
+            <span className="sta-drag mono">Drag to turn · point at a part</span>
+            <ViewTools className="sta-tool" mode={mode} setMode={setMode} spin={spin} setSpin={setSpin} reset={() => setResetKey((k) => k + 1)} />
           </div>
-          <div className="tblock">
-            <div className="tb-row tb-head">
-              <span>
-                Station {pad(st.number, 3)} · {r.name}
-              </span>
-              <span className="tb-tape">
-                {pad(s.funded, 2)}/{pad(s.of, 2)} funded
+          <aside className="sta-col">
+            <div className="tblock">
+              <div className="tb-row tb-head">
+                <span>
+                  Station {pad(st.number, 3)} · {r.name}
+                </span>
+                <span className="tb-tape">
+                  {pad(s.funded, 2)}/{pad(s.of, 2)} funded
+                </span>
+              </div>
+              <div className="tb-row">
+                <span className="tb-k">Built by</span>
+                <span>${c.symbol}</span>
+              </div>
+              <div className="tb-row">
+                <span className="tb-k">Design</span>
+                <span>
+                  {r.design} · {r.by}
+                </span>
+              </div>
+              <div className="tb-row">
+                <span className="tb-k">Parts list</span>
+                <span>
+                  {money(bomTotal(r))} · {r.parts.length} parts · {r.dof} DOF
+                </span>
+              </div>
+              <div className="tb-row">
+                <span className="tb-k">Assembled</span>
+                <span>
+                  {Math.round(s.share * 100)}% · {money(s.fundedUsd)} of parts funded
+                </span>
+              </div>
+            </div>
+            {next ? (
+              <div className="s3-next">
+                <span className="s3-k">Next part</span>
+                <b>
+                  {pad(next.n, 2)} {next.name}
+                  {next.qty > 1 ? ` ×${next.qty}` : ""}
+                </b>
+                <div className="bar">
+                  <span style={{ width: `${next.usd ? Math.min(100, (Math.max(0, next.usd - s.toNextUsd) / next.usd) * 100) : 0}%` }} />
+                </div>
+                <span className="mono s3-sub">
+                  {money(Math.max(0, next.usd - s.toNextUsd))} of {money(next.usd)} · {money(s.toNextUsd)} to go
+                </span>
+              </div>
+            ) : (
+              <div className="s3-next">
+                <span className="s3-k">Every part is funded</span>
+                <b>Ready to order</b>
+              </div>
+            )}
+            <div className="s3-prog sta-prog">
+              <div className="s3-prog-h">
+                <span className="s3-k">Parts funded</span>
+                <span className="mono">
+                  {pad(s.funded, 2)}/{pad(s.of, 2)}
+                </span>
+              </div>
+              <div className="segs" aria-label={`${s.funded} of ${s.of} parts funded`}>
+                {r.parts.map((p) => (
+                  <i key={p.n} className={ordered.has(p.n) ? "on ord" : p.n <= s.funded ? "on" : p.n === s.next ? "next" : ""} />
+                ))}
+              </div>
+              <span className="s3-sub">
+                Pot {s.potSol.toFixed(3)} SOL{solUsd > 0 ? ` · ${money(s.potSol * solUsd)}` : ""} · {ordered.size} ordered
               </span>
             </div>
-            <div className="tb-row">
-              <span className="tb-k">Built by</span>
-              <span>${c.symbol}</span>
-            </div>
-            <div className="tb-row">
-              <span className="tb-k">Design</span>
-              <span>
-                {r.design} · {r.by}
-              </span>
-            </div>
-            <div className="tb-row">
-              <span className="tb-k">Parts list</span>
-              <span>
-                {money(bomTotal(r))} · {r.parts.length} parts · {r.dof} DOF
-              </span>
-            </div>
-            <div className="tb-row">
-              <span className="tb-k">Assembled</span>
-              <span>
-                {Math.round(s.share * 100)}% · {money(s.fundedUsd)} of parts funded
-              </span>
-            </div>
+            <ol className="s3-parts sta-parts">
+              {r.parts.map((p) => {
+                const on = p.n <= s.funded;
+                const isNext = p.n === s.next;
+                return (
+                  <li key={p.n} className={on ? "on" : isNext ? "next" : ""}>
+                    <span className="mono n">{pad(p.n, 2)}</span>
+                    <span className="nm">
+                      {p.name}
+                      {p.qty > 1 ? ` ×${p.qty}` : ""}
+                    </span>
+                    <span className="mono pr">{money(p.usd)}</span>
+                    <span className="st">{ordered.has(p.n) ? <span className="tag ink">Ordered</span> : on ? <span className="tag tape">Funded</span> : isNext ? <span className="tag next">Next</span> : <span className="dim mono">–</span>}</span>
+                  </li>
+                );
+              })}
+            </ol>
             <div className="tb-row tb-foot">
               <span>DWG ASM-{pad(st.number, 3)}</span>
               <span>Sheet 1/1</span>
               <span>{r.license}</span>
               <span>Rev A</span>
             </div>
-          </div>
+          </aside>
         </div>
 
         <div className="sta-grid">

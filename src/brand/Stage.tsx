@@ -9,6 +9,7 @@ import { ROBOTS, bomTotal, progress, type RobotKind, type StationState } from ".
 import { Robot3D, type ViewMode } from "./three/Robot3D";
 import "./assembly.css";
 import HomeMore from "./HomeMore";
+import { Ticker } from "./Ticker";
 import { money, pad } from "./fmt";
 
 type StationLite = { mint: string; number: number; symbol: string; own: boolean; createdAt: number | null; state: StationState };
@@ -81,47 +82,6 @@ export function FactoryBoard({ f }: { f: Factory }) {
   );
 }
 
-// Every event across the floor, newest first: parts funded, with the station they belong to.
-function events(f: Factory) {
-  const out: { at: number; station: number; symbol: string; text: string }[] = [];
-  for (const s of f.stations ?? []) {
-    const r = ROBOTS[s.state.robot];
-    for (const m of s.state.marks) {
-      const p = r.parts.find((x) => x.n === m.n);
-      out.push({ at: m.at, station: s.number, symbol: s.symbol, text: `${pad(m.n, 2)} ${p?.name ?? "Part"} funded` });
-    }
-  }
-  return out.sort((a, b) => b.at - a.at);
-}
-
-function Ticker({ f, nextText }: { f: Factory; nextText: string }) {
-  const ev = events(f).slice(0, 6);
-  const items = [
-    ["Robots in progress", pad(f.robots, 3)],
-    ["Parts funded", pad(f.partsFunded, 3)],
-    ["SOL to parts", f.solToParts.toFixed(2)],
-    ["Parts ordered", pad(f.ordered, 3)],
-    ["Robot #001", nextText],
-    ...ev.map((e) => [`Station ${pad(e.station, 3)} · $${e.symbol}`, `${e.text} · ${ago(e.at)}`]),
-    ["Status", "Live on Raydium LaunchLab"],
-  ];
-  const row = items.map(([k, v], i) => (
-    <span key={i} className="tick-i">
-      {k}: <b>{v}</b>
-    </span>
-  ));
-  return (
-    <div className="tick" aria-label="Live ticker">
-      <div className="tick-track">
-        {row}
-        <span aria-hidden="true" className="tick-dup">
-          {row}
-        </span>
-      </div>
-    </div>
-  );
-}
-
 // Text that types itself out, with a block cursor.
 function Typed({ text }: { text: string }) {
   const [n, setN] = useState(0);
@@ -149,6 +109,24 @@ const MODES: { id: ViewMode; label: string }[] = [
   { id: "assembled", label: "Assembled" },
   { id: "exploded", label: "Exploded" },
 ];
+
+// Build / Assembled / Exploded | Spin | Reset, under a 3D robot.
+export function ViewTools({ mode, setMode, spin, setSpin, reset, className = "" }: { mode: ViewMode; setMode: (m: ViewMode) => void; spin: boolean; setSpin: (f: (s: boolean) => boolean) => void; reset: () => void; className?: string }) {
+  return (
+    <div className={`s3-tool ${className}`} role="toolbar" aria-label="View">
+      {MODES.map((m) => (
+        <button key={m.id} className={mode === m.id ? "on" : ""} onClick={() => setMode(m.id)}>
+          {m.label}
+        </button>
+      ))}
+      <span className="sep" />
+      <button className={spin ? "on" : ""} onClick={() => setSpin((s) => !s)}>
+        Spin
+      </button>
+      <button onClick={reset}>Reset</button>
+    </div>
+  );
+}
 
 export default function Stage() {
   const { data } = useShared<Factory>("/api/factory", 15_000);
@@ -315,18 +293,7 @@ export default function Stage() {
           </div>
         </aside>
 
-        <div className="s3-tool" role="toolbar" aria-label="View">
-          {MODES.map((m) => (
-            <button key={m.id} className={mode === m.id ? "on" : ""} onClick={() => setMode(m.id)}>
-              {m.label}
-            </button>
-          ))}
-          <span className="sep" />
-          <button className={spin ? "on" : ""} onClick={() => setSpin((s) => !s)}>
-            Spin
-          </button>
-          <button onClick={() => setResetKey((k) => k + 1)}>Reset</button>
-        </div>
+        <ViewTools mode={mode} setMode={setMode} spin={spin} setSpin={setSpin} reset={() => setResetKey((k) => k + 1)} />
       </section>
       <HomeMore />
     </>

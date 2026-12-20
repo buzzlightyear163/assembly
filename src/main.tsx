@@ -12,6 +12,7 @@ import { ACTIVE_DECOR, ACTIVE_FONTS, ACTIVE_THEME } from "./lib/preview";
 import { BRAND, FEATURES } from "../shared/brand";
 import { Footer, Header } from "./components/Chrome";
 import Home from "./pages/Home";
+import { PageTicker } from "./brand/Ticker";
 
 const Launch = lazy(() => import("./pages/Launch"));
 const Explore = lazy(() => import("./brand/pages/Floor"));
@@ -60,6 +61,7 @@ applyFonts(ACTIVE_FONTS).then(() => {
             <>
               <ScrollTop />
               <Header />
+              <PageTicker />
               <Suspense fallback={<main className="page-loading" />}>
                 <Routes>
                   <Route path="/" element={<Home />} />

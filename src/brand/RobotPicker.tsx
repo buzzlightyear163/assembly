@@ -1,11 +1,22 @@
-// Step 01 on /launch: the three robots as small drawings, each with its real parts list and total.
+// Step 01 on /launch: the three robots as small drawings, each with its real parts list and total, and the picked
+// one in 3D: finished (its parts glide in one by one), as it starts (every part dashed, part 01 first), or pulled apart.
 
+import { useState } from "react";
 import { ROBOTS, ROBOT_ORDER, bomTotal, type RobotKind } from "../../shared/robots";
+import { Robot3D } from "./three/Robot3D";
 import { Exploded } from "./drawing/Exploded";
 import { GEOMS } from "./drawing";
 import { money } from "./fmt";
 
+const VIEWS = [
+  { id: "done", label: "Finished" },
+  { id: "start", label: "Day one" },
+  { id: "apart", label: "Exploded" },
+] as const;
+
 export function RobotPicker({ value, onChange }: { value: RobotKind; onChange: (k: RobotKind) => void }) {
+  const [view, setView] = useState<(typeof VIEWS)[number]["id"]>("done");
+  const pick = ROBOTS[value];
   return (
     <section className="panel rp">
       <div className="panel-h">
@@ -37,6 +48,28 @@ export function RobotPicker({ value, onChange }: { value: RobotKind; onChange: (
             </button>
           );
         })}
+      </div>
+      <div className="rp-3d">
+        <Robot3D
+          robot={value}
+          parts={pick.parts}
+          funded={view === "start" ? 0 : pick.parts.length}
+          toNextUsd={pick.parts[0].usd}
+          mode={view === "apart" ? "exploded" : view === "done" ? "assembled" : "build"}
+          spin
+          resetKey={0}
+          reserveRight={0}
+        />
+        <span className="sta-drag mono">
+          {pick.name} · {pick.design} · drag to turn
+        </span>
+        <div className="s3-tool rp-tool" role="toolbar" aria-label="View">
+          {VIEWS.map((v) => (
+            <button key={v.id} type="button" className={view === v.id ? "on" : ""} onClick={() => setView(v.id)}>
+              {v.label}
+            </button>
+          ))}
+        </div>
       </div>
       <p className="hint rp-hint">
         Prices are the design's own public parts list.{" "}

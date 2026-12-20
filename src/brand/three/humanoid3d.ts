@@ -1,41 +1,10 @@
 // Robot #001, Berkeley Humanoid Lite, as a 3D model made of simple shapes.
-// Every piece belongs to one part on the parts list (ROBOTS.humanoid.parts) and has an assembled place and an
-// exploded place. A piece is drawn twice: solid (with thin ink edges, like a technical illustration) and as dashed
-// ink edges only. Funded parts show solid, the rest dashed.
-// Units are meters. y is up, the robot faces +z.
+// Every piece belongs to one part on the parts list (ROBOTS.humanoid.parts). See kit3d.ts for how pieces are drawn.
 
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-
-export type Mats = {
-  shell: THREE.MeshStandardMaterial;
-  graphite: THREE.MeshStandardMaterial;
-  alu: THREE.MeshStandardMaterial;
-  dark: THREE.MeshStandardMaterial;
-  tape: THREE.MeshStandardMaterial;
-};
-
-export type Piece3D = {
-  part: number;
-  key: string;
-  group: THREE.Group; // moved between home and home + explode
-  home: THREE.Vector3;
-  explode: THREE.Vector3;
-  solid: THREE.Object3D[]; // meshes and their edge lines
-  dash: THREE.LineSegments[];
-  ghost: THREE.Mesh[]; // translucent fill shown for the next part
-};
-
-type Shape = { geo: THREE.BufferGeometry; mat: keyof Mats; at?: [number, number, number]; rot?: [number, number, number]; fine?: boolean }; // fine: a small detail, not drawn in the dashed outline
+import { makeBuilder, rbox, cyl, type Mats, type Shape, type Built } from "./kit3d";
 
 const AXIS_ROT: Record<"x" | "y" | "z", [number, number, number]> = { x: [0, 0, Math.PI / 2], y: [0, 0, 0], z: [Math.PI / 2, 0, 0] };
-
-function rbox(w: number, h: number, d: number, r: number) {
-  return new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
-}
-function cyl(r: number, h: number, seg = 32) {
-  return new THREE.CylinderGeometry(r, r, h, seg);
-}
 
 // An actuator: a graphite housing, an aluminum output plate with bolts, and a hub, along one axis.
 function actuator(axis: "x" | "y" | "z", big: boolean, side = 1): Shape[] {
@@ -72,48 +41,8 @@ function link(len: number, w = 0.048, d = 0.052): Shape[] {
   ];
 }
 
-export function buildHumanoid(mats: Mats) {
-  const root = new THREE.Group();
-  const pieces: Piece3D[] = [];
-  const edgeMat = new THREE.LineBasicMaterial({ color: 0x141412, transparent: true, opacity: 0.55 });
-  const dashMat = new THREE.LineDashedMaterial({ color: 0x141412, dashSize: 0.011, gapSize: 0.008, transparent: true, opacity: 0.6 });
-  const ghostMat = new THREE.MeshBasicMaterial({ color: 0xffd21a, transparent: true, opacity: 0.28, depthWrite: false });
-
-  function add(part: number, key: string, home: [number, number, number], explode: [number, number, number], shapes: Shape[], tilt?: [number, number, number]) {
-    const g = new THREE.Group();
-    g.position.set(...home);
-    if (tilt) g.rotation.set(...tilt);
-    const p: Piece3D = { part, key, group: g, home: new THREE.Vector3(...home), explode: new THREE.Vector3(...explode), solid: [], dash: [], ghost: [] };
-    for (const s of shapes) {
-      const m = new THREE.Mesh(s.geo, mats[s.mat].clone());
-      m.castShadow = true;
-      m.receiveShadow = true;
-      if (s.at) m.position.set(...s.at);
-      if (s.rot) m.rotation.set(...s.rot);
-      const eg = new THREE.EdgesGeometry(s.geo, 30);
-      const edges = new THREE.LineSegments(eg, edgeMat.clone());
-      edges.position.copy(m.position);
-      edges.rotation.copy(m.rotation);
-      const dl = new THREE.LineSegments(eg, dashMat.clone());
-      dl.computeLineDistances();
-      dl.position.copy(m.position);
-      dl.rotation.copy(m.rotation);
-      dl.userData.fine = !!s.fine;
-      const gh = new THREE.Mesh(s.geo, ghostMat.clone());
-      gh.position.copy(m.position);
-      gh.rotation.copy(m.rotation);
-      gh.visible = false;
-      m.userData.part = part;
-      gh.userData.part = part;
-      g.add(m, edges, dl, gh);
-      p.solid.push(m, edges);
-      if (!s.fine) p.dash.push(dl);
-      else dl.visible = false;
-      p.ghost.push(gh);
-    }
-    root.add(g);
-    pieces.push(p);
-  }
+export function buildHumanoid(mats: Mats): Built {
+  const { add, done } = makeBuilder(mats, 1);
 
   // ── torso: an aluminum extrusion frame ──
   const TY = 0.705,
@@ -213,5 +142,5 @@ export function buildHumanoid(mats: Mats) {
     ], tilt);
   }
 
-  return { root, pieces, dispose: () => root.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }) };
+  return done({ target: [0, 0.45, 0], dist: 2.3, distNarrow: 2.75, lift: 0.15 });
 }

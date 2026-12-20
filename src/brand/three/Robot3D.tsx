@@ -1,4 +1,4 @@
-// The 3D robot stage: robot #001 in a paper studio with a floor grid. Drag to turn it.
+// The 3D robot stage: one robot (humanoid, arm or dog) in a paper studio with a floor grid. Drag to turn it.
 // build: funded parts sit in place, solid; the rest float out of place as dashed outlines (the signature).
 // assembled: every part in place, unfunded ones dashed. exploded: every part pulled apart.
 // Funded parts glide into place on load, one after another, and so does any part funded while the page is open.
@@ -9,13 +9,19 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { themeColor } from "../../lib/themes";
 import { SHOT } from "../../lib/preview";
-import type { Part } from "../../../shared/robots";
-import { buildHumanoid, type Mats, type Piece3D } from "./humanoid3d";
+import type { Part, RobotKind } from "../../../shared/robots";
+import type { Built, Mats, Piece3D } from "./kit3d";
+import { buildHumanoid } from "./humanoid3d";
+import { buildArm } from "./arm3d";
+import { buildDog } from "./dog3d";
+
+const BUILD: Record<RobotKind, (m: Mats) => Built> = { humanoid: buildHumanoid, arm: buildArm, dog: buildDog };
 import { money, pad } from "../fmt";
 
 export type ViewMode = "build" | "assembled" | "exploded";
 
 type Props = {
+  robot?: RobotKind;
   parts: Part[];
   funded: number;
   toNextUsd?: number;
@@ -23,17 +29,19 @@ type Props = {
   spin: boolean;
   resetKey: number;
   className?: string;
+  reserveRight?: number; // px on the right covered by a panel on wide screens; the callout stays clear of it
+  interactive?: boolean; // false: no dragging or hover (a small preview)
 };
 
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
-export function Robot3D({ parts, funded, toNextUsd, mode, spin, resetKey, className = "" }: Props) {
+export function Robot3D({ robot: kind = "humanoid", parts, funded, toNextUsd, mode, spin, resetKey, className = "", reserveRight = 400, interactive = true }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const call = useRef<HTMLDivElement>(null);
   const callLine = useRef<SVGPathElement>(null);
   const tip = useRef<HTMLDivElement>(null);
-  const state = useRef({ funded, mode, spin, toNextUsd, resetKey, parts });
-  state.current = { funded, mode, spin, toNextUsd, resetKey, parts };
+  const state = useRef({ funded, mode, spin, toNextUsd, resetKey, parts, reserveRight });
+  state.current = { funded, mode, spin, toNextUsd, resetKey, parts, reserveRight };
   const api = useRef<{ reset: () => void; refund: (n: number) => void } | null>(null);
   const lastFunded = useRef(-1);
 
@@ -66,25 +74,37 @@ export function Robot3D({ parts, funded, toNextUsd, mode, spin, resetKey, classN
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = env;
 
+    const mats: Mats = {
+      shell: new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 0.42, metalness: 0 }),
+      graphite: new THREE.MeshStandardMaterial({ color: 0x2b2b2d, roughness: 0.45, metalness: 0.35 }),
+      alu: new THREE.MeshStandardMaterial({ color: 0xc4c6c9, roughness: 0.3, metalness: 0.85 }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.6, metalness: 0.2 }),
+      tape: new THREE.MeshStandardMaterial({ color: tapeC, roughness: 0.5, metalness: 0 }),
+    };
+    const robot = BUILD[kind](mats);
+    scene.add(robot.root);
+    const view = robot.view;
+
     const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 30);
     const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enabled = interactive;
     controls.enablePan = false;
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 1.4;
-    controls.maxDistance = 4.2;
+    controls.minDistance = view.dist * 0.6;
+    controls.maxDistance = view.dist * 1.8;
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.minPolarAngle = Math.PI * 0.18;
     controls.autoRotateSpeed = 0.7;
-    const target = new THREE.Vector3(0, 0.45, 0);
+    const target = new THREE.Vector3(...view.target);
     controls.target.copy(target);
 
     const home = () => {
       const w = el.clientWidth,
         h = el.clientHeight;
       const narrow = w / h < 0.9;
-      const d = narrow ? 2.75 : 2.3;
-      camera.position.set(Math.sin(0.55) * d, 0.6 + d * 0.16, Math.cos(0.55) * d);
+      const d = narrow ? view.distNarrow : view.dist;
+      camera.position.set(target.x + Math.sin(0.55) * d, target.y + view.lift + d * 0.16, target.z + Math.cos(0.55) * d);
       controls.target.copy(target);
       controls.update();
     };
@@ -119,16 +139,6 @@ export function Robot3D({ parts, funded, toNextUsd, mode, spin, resetKey, classN
     (gridBold.material as THREE.Material).opacity = 0.14;
     gridBold.position.y = 0.001;
     scene.add(gridBold);
-
-    const mats: Mats = {
-      shell: new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 0.42, metalness: 0 }),
-      graphite: new THREE.MeshStandardMaterial({ color: 0x2b2b2d, roughness: 0.45, metalness: 0.35 }),
-      alu: new THREE.MeshStandardMaterial({ color: 0xc4c6c9, roughness: 0.3, metalness: 0.85 }),
-      dark: new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.6, metalness: 0.2 }),
-      tape: new THREE.MeshStandardMaterial({ color: tapeC, roughness: 0.5, metalness: 0 }),
-    };
-    const robot = buildHumanoid(mats);
-    scene.add(robot.root);
 
     // Each piece eases its own t (0 out of place → 1 in place) and s (0 dashed → 1 solid).
     type Live = { p: Piece3D; t: number; s: number; start: number };
@@ -192,8 +202,10 @@ export function Robot3D({ parts, funded, toNextUsd, mode, spin, resetKey, classN
       overCanvas = false;
       hover = 0;
     };
-    renderer.domElement.addEventListener("pointermove", onMove);
-    renderer.domElement.addEventListener("pointerleave", onLeave);
+    if (interactive) {
+      renderer.domElement.addEventListener("pointermove", onMove);
+      renderer.domElement.addEventListener("pointerleave", onLeave);
+    }
 
     const resize = () => {
       const w = el.clientWidth,
@@ -266,7 +278,7 @@ export function Robot3D({ parts, funded, toNextUsd, mode, spin, resetKey, classN
         const hit = ray.intersectObjects(hits, false)[0];
         hover = hit ? (hit.object.userData.part as number) : 0;
       }
-      renderer.domElement.style.cursor = hover ? "pointer" : "grab";
+      renderer.domElement.style.cursor = !interactive ? "default" : hover ? "pointer" : "grab";
 
       renderer.render(scene, camera);
 
@@ -282,13 +294,23 @@ export function Robot3D({ parts, funded, toNextUsd, mode, spin, resetKey, classN
           v.project(camera);
           const ax = (v.x * 0.5 + 0.5) * w,
             ay = (-v.y * 0.5 + 0.5) * h;
-          // to the right of the part, clear of the side panel on wide screens
-          const room = w > 1100 ? w - 400 : w - 10;
-          const lx = Math.max(10, Math.min(room - 230, ax + 110));
-          const ly = Math.max(40, Math.min(h - 120, ay - 64));
-          c.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px)`;
-          c.style.opacity = "1";
-          line.setAttribute("d", `M${ax.toFixed(1)} ${ay.toFixed(1)}L${(lx - 22).toFixed(1)} ${(ly + 11).toFixed(1)}H${(lx - 4).toFixed(1)}`);
+          if (w < 640) {
+            // narrow: above the part, with a straight line down to it
+            const lx = Math.max(10, Math.min(w - 230, ax - 60));
+            const ly = Math.max(10, ay - 110);
+            c.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px)`;
+            c.style.opacity = "1";
+            const bx = Math.max(lx + 8, Math.min(lx + 120, ax));
+            line.setAttribute("d", `M${ax.toFixed(1)} ${ay.toFixed(1)}L${bx.toFixed(1)} ${(ly + 54).toFixed(1)}`);
+          } else {
+            // to the right of the part, clear of the side panel on wide screens
+            const room = w > 1100 ? w - st.reserveRight : w - 10;
+            const lx = Math.max(10, Math.min(room - 230, ax + 110));
+            const ly = Math.max(40, Math.min(h - 120, ay - 64));
+            c.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px)`;
+            c.style.opacity = "1";
+            line.setAttribute("d", `M${ax.toFixed(1)} ${ay.toFixed(1)}L${(lx - 22).toFixed(1)} ${(ly + 11).toFixed(1)}H${(lx - 4).toFixed(1)}`);
+          }
           line.style.opacity = "1";
         } else {
           c.style.opacity = "0";
@@ -331,8 +353,9 @@ export function Robot3D({ parts, funded, toNextUsd, mode, spin, resetKey, classN
       renderer.dispose();
       renderer.domElement.remove();
       api.current = null;
+      lastFunded.current = -1;
     };
-  }, []);
+  }, [kind, interactive]);
 
   useEffect(() => {
     api.current?.refund(funded);
