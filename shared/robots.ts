@@ -155,3 +155,91 @@ export function progress(r: Robot, potUsd: number) {
     total,
   };
 }
+
+// ── Parts pots ──
+// A coin's pot is the platform fee its own pool has earned (read from the pool on chain), plus the LP fees
+// its locked liquidity earns after graduation (recorded with the harvest transaction).
+// When the pot covers the next part at the SOL price of that moment, the part is Funded, and that much SOL
+// is set aside for it. A Funded part stays Funded. It is Ordered only once a real order with a receipt exists.
+
+export type FundMark = { n: number; at: number; solUsd: number; sol: number };
+export type Harvest = { sol: number; tx: string; at: number };
+export type PotLedger = {
+  mint: string;
+  robot: RobotKind;
+  curveMaxSol: number; // highest platform fee seen in the pool (it moves to the platform vault at graduation)
+  harvests: Harvest[]; // LP fees harvested for this coin after graduation
+  funded: FundMark[];
+  updated: number;
+};
+
+export const potSol = (l: PotLedger) => l.curveMaxSol + l.harvests.reduce((s, h) => s + h.sol, 0);
+export const setAsideSol = (l: PotLedger) => l.funded.reduce((s, f) => s + f.sol, 0);
+
+export function newLedger(mint: string, robot: RobotKind): PotLedger {
+  return { mint, robot, curveMaxSol: 0, harvests: [], funded: [], updated: 0 };
+}
+
+// Reads the pool's platform fee into the ledger and funds every part the pot now covers. Returns whether anything changed.
+export function advance(l: PotLedger, poolFeeSol: number, solUsd: number, now = Date.now()): boolean {
+  let changed = false;
+  if (poolFeeSol > l.curveMaxSol + 1e-9) {
+    l.curveMaxSol = poolFeeSol;
+    changed = true;
+  }
+  if (!(solUsd > 0)) return changed;
+  const r = ROBOTS[l.robot];
+  let free = potSol(l) - setAsideSol(l);
+  for (;;) {
+    const next = r.parts[l.funded.length];
+    if (!next) break;
+    const need = next.usd / solUsd;
+    if (free + 1e-9 < need) break;
+    l.funded.push({ n: next.n, at: now, solUsd, sol: need });
+    free -= need;
+    changed = true;
+  }
+  if (changed) l.updated = now;
+  return changed;
+}
+
+// What a station shows: progress through the parts and what the next part still needs.
+export function stationState(l: PotLedger, solUsd: number) {
+  const r = ROBOTS[l.robot];
+  const pot = potSol(l);
+  const free = Math.max(0, pot - setAsideSol(l));
+  const funded = l.funded.length;
+  const next = r.parts[funded];
+  const fundedUsd = r.parts.slice(0, funded).reduce((s, p) => s + p.usd, 0);
+  const total = bomTotal(r);
+  return {
+    robot: l.robot,
+    potSol: pot,
+    freeSol: free,
+    funded,
+    of: r.parts.length,
+    next: next ? next.n : null,
+    toNextUsd: next ? Math.max(0, next.usd - free * solUsd) : 0,
+    fundedUsd,
+    share: total ? fundedUsd / total : 0,
+    marks: l.funded,
+    harvests: l.harvests,
+  };
+}
+export type StationState = ReturnType<typeof stationState>;
+
+// One part order, with its receipt. Written by the platform admin from /receipts.
+export type Order = {
+  id: string;
+  mint: string;
+  number: number; // robot number
+  robot: RobotKind;
+  part: number;
+  supplier: string;
+  item: string;
+  usd: number;
+  ref: string; // the supplier's order number
+  receipt: string; // URL of the uploaded receipt
+  tx?: string; // payment transaction, if paid on chain
+  at: number;
+};

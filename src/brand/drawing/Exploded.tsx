@@ -106,6 +106,11 @@ export function Exploded({ robot, geom, funded, ordered = [], toNext, price, com
   return (
     <svg className={`dw ${compact ? "dw-compact" : ""} ${className}`} viewBox={vb.join(" ")} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`${robot.name}: exploded assembly drawing, ${funded} of ${robot.parts.length} parts funded`}>
       {geom.axes && <path className="dw-axis" d={geom.axes} />}
+      {geom.ground && (
+        <g className="dw-ground">
+          <path d={geom.ground} />
+        </g>
+      )}
 
       {/* Trace lines: where the next part goes, and the path of each part while it glides in. */}
       <g className="dw-traces">

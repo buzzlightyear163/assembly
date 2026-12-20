@@ -1,5 +1,5 @@
 import { HttpError, body, handle, pk } from "./_lib/solana";
-import { putFile } from "./_lib/store";
+import { putFile, readJson } from "./_lib/store";
 import { loadCoins } from "./_lib/coins";
 import { BRAND } from "../shared/brand";
 
@@ -14,6 +14,9 @@ export default handle(async (req) => {
   }
   if (!row) throw new HttpError(404, "The launch is not on chain yet. Try again in a few seconds.");
   if (!row.isOurs) throw new HttpError(400, `This coin was not launched on ${BRAND.name}.`);
-  await putFile(`launches/${mint}.json`, JSON.stringify({ mint, at: Date.now() }), "application/json");
-  return { ok: true, mint };
+  // ASSEMBLY: the robot the coin builds, picked at launch. The first registration keeps it.
+  const robot = ["arm", "dog", "humanoid"].includes(String(b.robot)) ? String(b.robot) : "arm";
+  const had = await readJson<{ robot?: string }>(`launches/${mint}.json`);
+  await putFile(`launches/${mint}.json`, JSON.stringify({ mint, at: Date.now(), robot: had?.robot ?? robot }), "application/json");
+  return { ok: true, mint, robot: had?.robot ?? robot };
 });

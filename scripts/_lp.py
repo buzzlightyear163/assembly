@@ -294,12 +294,19 @@ def api_router(b, sol_usd=SOL_USD):
         elif path == "coin":
             m = re.search(r"mint=([^&]+)", q)
             data = coin_detail(b, m.group(1) if m else "")
+            mint = data["coin"]["mint"]
+            st = next((x for x in stations(b, sol_usd) if x["mint"] == mint), None)
+            data["station"] = st
+            data["orders"] = [o for o in orders(b, sol_usd) if o["mint"] == mint]
+            data["treasury"] = addr("treasury")
         elif path == "rewards":
             data = rewards(b)
         elif path == "setup":
             data = setup_status(b)
         elif path == "factory":
-            data = factory(sol_usd)
+            data = factory(sol_usd, b)
+        elif path == "orders":
+            data = {"orders": orders(b, sol_usd), "stations": [{"mint": x["mint"], "number": x["number"], "symbol": x["symbol"], "robot": x["state"]["robot"], "funded": x["state"]["funded"], "ordered": x["ordered"]} for x in stations(b, sol_usd)]}
         else:
             data = {"error": "no sample data"}
         route.fulfill(status=200, content_type="application/json", body=json.dumps(data))
@@ -307,17 +314,95 @@ def api_router(b, sol_usd=SOL_USD):
     return handle
 
 
-def factory(sol_usd=SOL_USD):
-    # Sample factory board: 14 robots on the floor, robot #001 (the humanoid) with parts 01-06 funded.
-    pot_usd = 837.0
+def robot_prices():
+    # Part prices per robot, read from shared/robots.ts.
+    src = read("shared/robots.ts")
+    out = {}
+    for kind in ["arm", "dog", "humanoid"]:
+        i = src.index(f"  {kind}: {{")
+        j = src.index("    ],", i)
+        out[kind] = [float(x) for x in re.findall(r"usd: ([0-9.]+)", src[i:j])]
+    return out
+
+
+def station_state(kind, funded, free_usd, sol_usd=SOL_USD):
+    prices = robot_prices()[kind]
+    funded_usd = sum(prices[:funded])
+    total = sum(prices)
+    now = int(time.time() * 1000)
+    marks = [{"n": n + 1, "at": now - (funded - n) * 3_600_000, "solUsd": sol_usd, "sol": prices[n] / sol_usd} for n in range(funded)]
+    nxt = funded + 1 if funded < len(prices) else None
     return {
-        "robots": 14,
-        "partsFunded": 37,
-        "solToParts": 41.62,
-        "ordered": 0,
+        "robot": kind,
+        "potSol": (funded_usd + free_usd) / sol_usd,
+        "freeSol": free_usd / sol_usd,
+        "funded": funded,
+        "of": len(prices),
+        "next": nxt,
+        "toNextUsd": max(0, prices[funded] - free_usd) if nxt else 0,
+        "fundedUsd": funded_usd,
+        "share": funded_usd / total,
+        "marks": marks,
+        "harvests": [],
+    }
+
+
+STATIONS = [("assembly", "humanoid", 6, 142.0), (None, "arm", 9, 6.0), (None, "dog", 4, 9.0), (None, "arm", 12, 0.0), (None, "humanoid", 2, 31.0), (None, "dog", 1, 12.0), (None, "arm", 3, 4.5)]
+
+
+def stations(b, sol_usd=SOL_USD):
+    cs = coins(b)
+    rows = []
+    k = 0
+    for i, (seed, kind, funded, free) in enumerate(STATIONS):
+        if seed:
+            c = {"mint": addr(seed), "name": "ASSEMBLY", "symbol": "ASSEMBLY", "image": None, "status": "curve", "mcUsd": None, "mcSol": 61.0, "createdAt": int(time.time() * 1000) - 86_400_000}
+        else:
+            c = cs[k % len(cs)]
+            k += 1
+        rows.append(
+            {
+                "mint": c["mint"],
+                "number": 1 if seed else i + 1,
+                "name": c["name"],
+                "symbol": c["symbol"],
+                "image": c["image"],
+                "status": c["status"],
+                "mcUsd": c["mcUsd"],
+                "mcSol": c["mcSol"],
+                "createdAt": c["createdAt"],
+                "own": bool(seed),
+                "state": station_state(kind, funded, free, sol_usd),
+                "ordered": [1, 2] if kind == "arm" and funded == 12 else [],
+            }
+        )
+    return rows
+
+
+def orders(b, sol_usd=SOL_USD):
+    st = next(s for s in stations(b, sol_usd) if s["ordered"])
+    now = int(time.time() * 1000)
+    return [
+        {"id": "o2", "mint": st["mint"], "number": st["number"], "robot": "arm", "part": 2, "supplier": "Alibaba", "item": "Feetech STS3215, 7.4 V, 1/345", "usd": 13.89, "ref": "AB-2291-0042", "receipt": "https://example.com/receipt.png", "at": now - 3_600_000},
+        {"id": "o1", "mint": st["mint"], "number": st["number"], "robot": "arm", "part": 1, "supplier": "Seeed Studio", "item": "SO-101 3D printed parts, full set", "usd": 29.9, "ref": "SE-118403", "receipt": "https://example.com/receipt.png", "at": now - 7_200_000},
+    ]
+
+
+def factory(sol_usd=SOL_USD, b=None):
+    # Sample factory board: robot #001 (the humanoid) with parts 01-06 funded, and six more stations.
+    b = b or brand()
+    sts = stations(b, sol_usd)
+    flag = sts[0]
+    return {
+        "robots": sum(1 for s in sts if s["state"]["funded"] < s["state"]["of"]),
+        "partsFunded": sum(s["state"]["funded"] for s in sts),
+        "solToParts": round(sum(s["state"]["potSol"] for s in sts), 2),
+        "ordered": 2,
         "updated": int(time.time() * 1000) - 12000,
         "treasury": addr("treasury"),
-        "flagship": {"mint": addr("assembly"), "robot": "humanoid", "number": 1, "potUsd": pot_usd, "potSol": round(pot_usd / sol_usd, 2), "ordered": []},
+        "flagship": {"mint": flag["mint"], "robot": "humanoid", "number": 1, "potUsd": flag["state"]["potSol"] * sol_usd, "potSol": flag["state"]["potSol"], "ordered": [], "funded": flag["state"]["funded"], "toNextUsd": flag["state"]["toNextUsd"]},
+        "solUsd": sol_usd,
+        "stations": sts,
     }
 
 

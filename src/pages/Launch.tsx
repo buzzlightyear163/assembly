@@ -8,6 +8,9 @@ import { useSendTx, useSite } from "../lib/site";
 import { CUSTOM, ENFORCE, FEE_RATE, LL, MAX_DEV_BUY_SOL, OUR_CURVE, STANDARD_CURVE, SUPPLY_TOKENS, bundleCompare, tokensFor } from "../../shared/curve";
 import { BRAND, ECON, FEATURES } from "../../shared/brand";
 import { COPY } from "../brand/copy";
+import { RobotPicker } from "../brand/RobotPicker";
+import { ROBOTS, bomTotal, type RobotKind } from "../../shared/robots";
+import { money } from "../brand/fmt";
 import { pct, sol, tokens, usd } from "../lib/format";
 
 type Stage = "idle" | "upload" | "build" | "sign" | "send" | "confirm" | "register" | "done";
@@ -32,12 +35,14 @@ export function launchPills(): string[] {
   if (FEATURES.airdrops) out.push("Holder airdrops");
   if (ECON.creatorFee > 0) out.push(`${pctText(ECON.creatorFee)} to the creator`);
   if (ECON.lp.burn >= 1) out.push("LP burned");
+  else if (ECON.lp.platform > 0 && ECON.lp.creator === 0) out.push("LP locked");
+  out.push(...(COPY.launch.pills ?? []));
   return out;
 }
 
 export function feeBreakdown() {
   const parts = [`${pctText(LL.protocolFee)} LaunchLab`];
-  if (ECON.platformFee > 0) parts.push(`${pctText(ECON.platformFee)} treasury`);
+  if (ECON.platformFee > 0) parts.push(`${pctText(ECON.platformFee)} ${COPY.launch.feeLabel ?? "treasury"}`);
   if (ECON.creatorFee > 0) parts.push(`${pctText(ECON.creatorFee)} creator`);
   return parts.join(" · ");
 }
@@ -48,6 +53,7 @@ export function lpText() {
   const parts: string[] = [];
   if (l.burn > 0) parts.push(`${pctText(l.burn)} burned`);
   if (l.creator > 0) parts.push(`${pctText(l.creator)} to the creator`);
+  if (l.platform >= 1 && COPY.launch.lpLabel) return `LP ${COPY.launch.lpLabel}`;
   if (l.platform > 0) parts.push(`${pctText(l.platform)} to the treasury`);
   return `LP ${parts.join(", ")}`;
 }
@@ -82,6 +88,7 @@ export default function Launch() {
   const [stage, setStage] = useState<Stage>("idle");
   const [err, setErr] = useState<string | null>(null);
   const [launched, setLaunched] = useState<{ mint: string } | null>(null);
+  const [robot, setRobot] = useState<RobotKind>("arm");
   const [drag, setDrag] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -132,7 +139,7 @@ export default function Launch() {
       });
       await sendTx(built.tx, (s) => setStage(s));
       setStage("register");
-      await postJSON("/api/register", { mint: built.mint }).catch(() => toast(`Launched. ${BRAND.name} will list it in a moment.`));
+      await postJSON("/api/register", { mint: built.mint, robot }).catch(() => toast(`Launched. ${BRAND.name} will list it in a moment.`));
       setLaunched({ mint: built.mint });
       setStage("done");
     } catch (e: any) {
@@ -154,10 +161,11 @@ export default function Launch() {
 
         <div className="launch-grid">
           <div className="launch-l">
+            <RobotPicker value={robot} onChange={setRobot} />
             <Panel
               title={
                 <>
-                  <span className="mono step">01</span> Your coin
+                  <span className="mono step">02</span> Your coin
                 </>
               }
             >
@@ -268,7 +276,7 @@ export default function Launch() {
             <Panel
               title={
                 <>
-                  <span className="mono step">02</span> Dev buy
+                  <span className="mono step">03</span> Dev buy
                 </>
               }
               aside="optional"
@@ -307,7 +315,7 @@ export default function Launch() {
             <Panel
               title={
                 <>
-                  <span className="mono step">03</span> The curve
+                  <span className="mono step">04</span> The curve
                 </>
               }
               aside="same for every coin"
@@ -346,6 +354,12 @@ export default function Launch() {
                   <dt>Coin</dt>
                   <dd>
                     {name.trim() || <span className="dim">Name your coin</span>} {sym && <span className="mono hl">${sym}</span>}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Robot</dt>
+                  <dd>
+                    {ROBOTS[robot].name} <span className="dim">· {ROBOTS[robot].design} · {money(bomTotal(ROBOTS[robot]))} · {ROBOTS[robot].parts.length} parts</span>
                   </dd>
                 </div>
                 <div>
@@ -407,7 +421,7 @@ export default function Launch() {
                             ? "Add an image"
                             : ticker.state === "taken"
                               ? "Ticker is taken"
-                              : "Launch coin"}
+                              : (COPY.launch.cta ?? "Launch coin")}
                 </button>
               )}
               {busy && (

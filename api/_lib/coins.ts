@@ -33,6 +33,7 @@ export type CoinRow = {
   startMcSol: number;
   gradMcSol: number;
   isOurs: boolean; // on this platform (when it is set up) and on this project's curve
+  platformFeeSol: number; // platform fee the pool has earned and not yet handed on (ASSEMBLY: the coin's parts pot)
   scan: ScanSummary | null;
   website?: string;
   twitter?: string;
@@ -81,6 +82,7 @@ function fromPool(mint: string, poolId: PublicKey, p: ReturnType<typeof Launchpa
     startMcSol,
     gradMcSol,
     isOurs: isOurCurve(supply, sellA, raise, locked) && (!ownId || p.platformId.toBase58() === ownId),
+    platformFeeSol: n(p.platformFee) / 1e9,
     scan: null,
   };
 }

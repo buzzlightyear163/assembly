@@ -36,6 +36,10 @@ export type Copy = {
     curveNote?: ReactNode; // under the curve facts on /launch
     done: string; // shown when the launch confirms, e.g. "Your coin is live."
     tickerPlaceholder?: string;
+    feeLabel?: string; // what the platform fee is called in the fee breakdown (default "treasury")
+    lpLabel?: string; // how the post-graduation LP is described when the platform holds it (default "to the treasury")
+    pills?: string[]; // extra pills in the launch summary
+    cta?: string; // the launch button (default "Launch coin")
   };
   explore: { title: ReactNode; lead: ReactNode }; // title ≤32 characters
   rewards: {

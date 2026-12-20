@@ -19,7 +19,7 @@ export const LAYOUT: Layout = {
   // curve · moat · custom (used by split and center)
   visual: "custom",
   // Home sections in order: strip · ledger · features · bundle (needs a custom curve) · streaks (needs airdrops) · end
-  sections: ["strip", "ledger", "end"],
+  sections: [],
 };
 
 export type Layout = {

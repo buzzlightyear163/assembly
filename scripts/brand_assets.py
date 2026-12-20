@@ -43,7 +43,7 @@ def main():
             pg.route("**/api/**", router)
             pg.goto(f"http://localhost:{PORT}/?__brand=og&shot=1", wait_until="networkidle")
             pg.wait_for_timeout(2500)
-            pg.locator(".og").screenshot(path=os.path.join(PUB, "og.png"))
+            pg.locator(".og, .art-og").screenshot(path=os.path.join(PUB, "og.png"))
             pg.close()
             br.close()
     finally:

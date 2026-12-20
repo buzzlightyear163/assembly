@@ -21,7 +21,7 @@ export const PROOF_LAUNCH = "";
 export const ECON = {
   platformFee: 0.01, // ASSEMBLY: all of it goes to the coin's own parts pot. To the treasury (the platform wallet). 0 to 0.05
   creatorFee: 0, // to the coin's creator, every trade. 0 to 0.05
-  lp: { burn: 1, platform: 0, creator: 0 }, // who gets the LP after graduation. Shares, sum 1. Burned LP is the safest story
+  lp: { burn: 0, platform: 1, creator: 0 }, // ASSEMBLY: locked with Burn & Earn; the platform's Fee Key harvests LP fees into each coin's own pot. // who gets the LP after graduation. Shares, sum 1. Burned LP is the safest story
 };
 
 // The curve every coin launches on.

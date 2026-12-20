@@ -205,3 +205,179 @@ export function Harness({ d }: { d: string }) {
     </g>
   );
 }
+
+// A hobby bus servo seen from the side: the case, its label recess, mounting ears and the horn.
+// horn "face": the output shaft points at you (a round horn). "top": the horn sits on top, seen edge-on.
+export function Servo({ w = 46, h = 34, horn = "face" }: { w?: number; h?: number; horn?: "face" | "top" }) {
+  return (
+    <g>
+      <rect className="o" x={-w / 2} y={-h / 2} width={w} height={h} rx={2.5} />
+      <path className="d" d={`M${r1(-w / 2 - 5)} ${r1(-h / 2 + 5)}H${r1(w / 2 + 5)}`} />
+      <rect className="d" x={r1(-w / 2 + 5)} y={r1(-h / 2 + 9)} width={r1(w - 10)} height={r1(h - 15)} rx={1.5} />
+      {horn === "face" ? (
+        <g transform={`translate(${r1(w / 2 - h * 0.42)} ${r1(h * 0.08)})`}>
+          <circle className="o" r={r1(h * 0.32)} />
+          <circle className="d" r={r1(h * 0.12)} />
+          {[0, 1, 2, 3].map((i) => {
+            const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+            return <circle key={i} className="d" cx={r1(Math.cos(a) * h * 0.22)} cy={r1(Math.sin(a) * h * 0.22)} r={1.1} />;
+          })}
+          <path className="c" d={`M${r1(-h * 0.45)} 0H${r1(h * 0.45)}M0 ${r1(-h * 0.45)}V${r1(h * 0.45)}`} />
+        </g>
+      ) : (
+        <>
+          <rect className="o" x={r1(w / 2 - 20)} y={r1(-h / 2 - 7)} width={14} height={7} rx={1.5} />
+          <rect className="o" x={r1(w / 2 - 28)} y={r1(-h / 2 - 10)} width={30} height={3.5} rx={1} />
+          <path className="c" d={`M${r1(w / 2 - 13)} ${r1(-h / 2 - 16)}V${r1(h / 2 + 6)}`} />
+        </>
+      )}
+    </g>
+  );
+}
+
+// A printed circuit board seen from above, with chips and a pin header.
+export function Pcb({ w = 70, h = 46, chips = 2, header = true }: { w?: number; h?: number; chips?: number; header?: boolean }) {
+  return (
+    <g>
+      <rect className="o" x={-w / 2} y={-h / 2} width={w} height={h} rx={2.5} />
+      {[-1, 1].map((sx) => [-1, 1].map((sy) => <circle key={`${sx}${sy}`} className="d" cx={r1(sx * (w / 2 - 4))} cy={r1(sy * (h / 2 - 4))} r={1.6} />))}
+      {Array.from({ length: chips }, (_, i) => (
+        <rect key={i} className="d" x={r1(-w / 2 + 10 + i * (w * 0.32))} y={r1(-h * 0.12)} width={r1(w * 0.22)} height={r1(h * 0.34)} />
+      ))}
+      {header && <path className="d" d={`M${r1(-w / 2 + 8)} ${r1(-h / 2 + 7)}H${r1(w / 2 - 8)}M${r1(-w / 2 + 8)} ${r1(-h / 2 + 10)}H${r1(w / 2 - 8)}`} />}
+    </g>
+  );
+}
+
+// A battery pack or power brick: a rounded block with a lead and a plug.
+export function Brick({ w = 70, h = 34, lead = true, label }: { w?: number; h?: number; lead?: boolean; label?: string }) {
+  return (
+    <g>
+      <rect className="o" x={-w / 2} y={-h / 2} width={w} height={h} rx={5} />
+      <rect className="d" x={r1(-w / 2 + 5)} y={r1(-h / 2 + 5)} width={r1(w - 10)} height={r1(h - 10)} rx={3} />
+      {lead && (
+        <>
+          <path className="d" d={`M${r1(w / 2)} 0C${r1(w / 2 + 18)} 0 ${r1(w / 2 + 14)} ${r1(h / 2 + 10)} ${r1(w / 2 + 30)} ${r1(h / 2 + 10)}`} />
+          <rect className="o" x={r1(w / 2 + 30)} y={r1(h / 2 + 6)} width={9} height={8} rx={1.5} />
+        </>
+      )}
+      {label && (
+        <text className="tx" x={0} y={3} textAnchor="middle">
+          {label}
+        </text>
+      )}
+    </g>
+  );
+}
+
+// A USB stick.
+export function Stick({ w = 34, h = 12 }: { w?: number; h?: number }) {
+  return (
+    <g>
+      <rect className="o" x={-w / 2} y={-h / 2} width={w - 9} height={h} rx={2.5} />
+      <rect className="o" x={r1(w / 2 - 10)} y={r1(-h / 2 + 2)} width={10} height={r1(h - 4)} rx={0.8} />
+      <path className="d" d={`M${r1(w / 2 - 7)} -1h4M${r1(w / 2 - 7)} 1.5h4`} />
+    </g>
+  );
+}
+
+// A USB cable, coiled.
+export function Coil({ r = 18 }: { r?: number }) {
+  return (
+    <g>
+      <circle className="o" r={r} />
+      <circle className="d" r={r1(r * 0.72)} />
+      <circle className="d" r={r1(r * 0.46)} />
+      <path className="d" d={`M${r} 0C${r + 10} 0 ${r + 8} ${r * 0.7} ${r + 20} ${r * 0.7}`} />
+      <rect className="o" x={r + 20} y={r1(r * 0.7 - 3.5)} width={12} height={7} rx={1.5} />
+    </g>
+  );
+}
+
+// A C-clamp seen from the side.
+export function Clamp({ s = 1 }: { s?: number }) {
+  const k = (v: number) => r1(v * s);
+  return (
+    <g>
+      <path className="o" d={`M${k(-14)} ${k(-26)}H${k(16)}V${k(-18)}H${k(-6)}V${k(18)}H${k(16)}V${k(26)}H${k(-14)}Z`} />
+      <path className="o" d={`M${k(9)} ${k(18)}V${k(40)}`} />
+      <rect className="o" x={k(2)} y={k(40)} width={k(14)} height={k(5)} rx={1} />
+      <rect className="o" x={k(4)} y={k(12)} width={k(10)} height={k(6)} rx={1} />
+    </g>
+  );
+}
+
+// A screwdriver lying down.
+export function Driver({ len = 110 }: { len?: number }) {
+  const hl = len * 0.42;
+  return (
+    <g>
+      <rect className="o" x={r1(-len / 2)} y={-7} width={r1(hl)} height={14} rx={5} />
+      {[0.25, 0.5, 0.75].map((t) => (
+        <path key={t} className="d" d={`M${r1(-len / 2 + hl * t)} -7V7`} />
+      ))}
+      <rect className="o" x={r1(-len / 2 + hl)} y={-2.5} width={r1(len - hl - 6)} height={5} />
+      <path className="o" d={`M${r1(len / 2 - 6)} -2.5L${r1(len / 2)} 0L${r1(len / 2 - 6)} 2.5Z`} />
+    </g>
+  );
+}
+
+// A game controller seen from above.
+export function Pad({ w = 86, h = 50 }: { w?: number; h?: number }) {
+  return (
+    <g>
+      <path
+        className="o"
+        d={`M${r1(-w / 2 + 14)} ${r1(-h / 2)}H${r1(w / 2 - 14)}C${r1(w / 2 + 2)} ${r1(-h / 2)} ${r1(w / 2 + 4)} ${r1(h / 2 + 4)} ${r1(w / 2 - 6)} ${r1(h / 2)}C${r1(w / 2 - 14)} ${r1(h / 2 - 4)} ${r1(w * 0.18)} ${r1(h * 0.18)} 0 ${r1(h * 0.18)}C${r1(-w * 0.18)} ${r1(h * 0.18)} ${r1(-w / 2 + 14)} ${r1(h / 2 - 4)} ${r1(-w / 2 + 6)} ${r1(h / 2)}C${r1(-w / 2 - 4)} ${r1(h / 2 + 4)} ${r1(-w / 2 - 2)} ${r1(-h / 2)} ${r1(-w / 2 + 14)} ${r1(-h / 2)}Z`}
+      />
+      <path className="d" d={`M${r1(-w * 0.3)} -6v10M${r1(-w * 0.3 - 5)} -1h10`} />
+      {[
+        [0.28, -7],
+        [0.36, -1],
+        [0.2, -1],
+        [0.28, 5],
+      ].map(([x, y], i) => (
+        <circle key={i} className="d" cx={r1(w * x)} cy={y} r={2.4} />
+      ))}
+      <circle className="d" cx={r1(-w * 0.12)} cy={8} r={5} />
+      <circle className="d" cx={r1(w * 0.12)} cy={8} r={5} />
+    </g>
+  );
+}
+
+// A screen seen from the front, with a face on it.
+export function Screen({ s = 66 }: { s?: number }) {
+  return (
+    <g>
+      <rect className="o" x={-s / 2} y={-s / 2} width={s} height={s} rx={6} />
+      <rect className="d" x={r1(-s / 2 + 6)} y={r1(-s / 2 + 6)} width={r1(s - 12)} height={r1(s - 12)} rx={3} />
+      <circle className="d" cx={r1(-s * 0.16)} cy={r1(-s * 0.06)} r={r1(s * 0.07)} />
+      <circle className="d" cx={r1(s * 0.16)} cy={r1(-s * 0.06)} r={r1(s * 0.07)} />
+      <path className="d" d={`M${r1(-s * 0.12)} ${r1(s * 0.16)}Q0 ${r1(s * 0.24)} ${r1(s * 0.12)} ${r1(s * 0.16)}`} />
+    </g>
+  );
+}
+
+// A ball (squash ball feet).
+export function Ball({ r = 13 }: { r?: number }) {
+  return (
+    <g>
+      <circle className="o" r={r} />
+      <path className="d" d={`M${r1(-r * 0.7)} ${r1(-r * 0.3)}Q0 ${r1(r * 0.3)} ${r1(r * 0.7)} ${r1(-r * 0.3)}`} />
+      <circle className="d" cx={r1(r * 0.3)} cy={r1(-r * 0.45)} r={1.5} />
+    </g>
+  );
+}
+
+// A printed plate or bracket: a rounded rectangle with a cutout and bolt holes.
+export function Plate({ w, h, cut = true }: { w: number; h: number; cut?: boolean }) {
+  return (
+    <g>
+      <rect className="o" x={-w / 2} y={-h / 2} width={w} height={h} rx={r1(Math.min(w, h) * 0.18)} />
+      {cut && <rect className="d" x={r1(-w * 0.32)} y={r1(-h * 0.22)} width={r1(w * 0.64)} height={r1(h * 0.44)} rx={r1(Math.min(w, h) * 0.12)} />}
+      {[-1, 1].map((sx) => (
+        <circle key={sx} className="d" cx={r1(sx * (w / 2 - 6))} cy={0} r={1.8} />
+      ))}
+    </g>
+  );
+}

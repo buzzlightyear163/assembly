@@ -1,223 +1,123 @@
 // Every text on the site. The shape and the limits are in src/lib/copy-types.ts.
 // No number by hand: the Live components keep the text true when the curve, the fees or the SOL price change.
 
-import { Link } from "react-router-dom";
 import type { Copy } from "../lib/copy-types";
-import { BundleTimes, GradSol, MaxMult, OpenSol, Run, StdOpen, StdRun, TotalFee } from "../components/Live";
-import { PROOF_LAUNCH } from "../../shared/brand";
+import { Fee, GradSol, OpenSol, TotalFee } from "../components/Live";
 
 export const COPY: Copy = {
   nav: { explore: "The floor", launch: "Launch", rewards: "Receipts", docs: "Docs" },
   hero: {
-    title: [
-      "The trenches",
-      <>
-        got a <em>moat</em>.
-      </>,
-    ],
-    lead: (
-      <>
-        <span className="hl">Too deep to bundle</span>, and every coin graduates at{" "}
-        <b>
-          <Run /> its open
-        </b>
-        . The curve is a rule written into LaunchLab itself, so no launch here can skip it.
-      </>
-    ),
-    primary: "Launch a coin",
-    secondary: "How it works",
-    stat: { value: <BundleTimes f={0.25} />, label: "the cost to bundle the first 25%, against a standard LaunchLab launch" },
-    legend: [
-      { tone: "brand", label: "your coin" },
-      { tone: "light", label: "holders" },
-      { tone: "down", label: "bundlers" },
-    ],
+    title: ["Every coin", "builds a robot."],
+    lead: "Launch a coin and pick a robot. Its trading fees fill a parts pot, and every part the pot can pay for is fitted on the drawing.",
+    primary: "Launch a robot",
+    secondary: "Watch the floor",
+    curveStrip: false,
   },
-  token: { label: "Our own coin · holders get airdrops" },
-  strip: { label: "Launched behind the moat", empty: "No coins yet. The first one is yours." },
-  ledger: {
-    title: (
-      <>
-        Every launchpad says it fixed the trenches. <em>MOAT is built against all of it.</em>
-      </>
-    ),
-    left: "The trenches",
-    right: "Behind the moat",
-    rows: [
-      {
-        bad: "Bundles still take the first block.",
-        good: (
-          <>
-            The first 25% of supply costs about <BundleTimes f={0.25} /> a standard launch. Bundled wallets miss every airdrop.
-          </>
-        ),
-        tag: "Too deep to bundle",
-      },
-      {
-        bad: "Deep curves don't graduate.",
-        good: (
-          <>
-            Every coin opens at <OpenSol /> and graduates at <GradSol />. A <Run /> climb, not <StdRun />.
-          </>
-        ),
-        tag: "Built to graduate",
-      },
-      { bad: "Vamps get sold.", good: "One coin per ticker. A ticker still trading here can't be launched here again.", tag: "No copies" },
-      { bad: "KOLs still farm.", good: "No callout rewards. Airdrops go to the biggest holders and the top creators.", tag: "No farming" },
-      {
-        bad: "Volume rewards pay the bots.",
-        good: (
-          <>
-            Volume earns nothing. Holding earns, up to <MaxMult /> after seven days.
-          </>
-        ),
-        tag: "Holders, not bots",
-      },
-      { bad: "Locks you have to trust.", good: "No lock and no escrow. Your streak is read from the chain, and a sell resets it.", tag: "Nothing to trust" },
-      { bad: "Rules that live on a website.", good: "The curve is a LaunchLab rule on chain. The program rejects anything shallower.", tag: "Enforced on chain" },
-    ],
-  },
-  bundle: {
-    title: (
-      <>
-        What a bundle pays <em>here</em>.
-      </>
-    ),
-    lead: "Same buy, same fee. Only the curve changes.",
-  },
-  streaks: {
-    title: (
-      <>
-        Hold the wall. <em>Get paid.</em>
-      </>
-    ),
-    lead: "Airdrops come from the treasury, never from volume. Your weight is your bag times your streak, read straight from the chain. No lock, no escrow. Sell any of it and the streak starts over.",
-  },
+  token: { label: "Our own coin · builds robot #001" },
+  strip: { label: "On the floor", empty: "No stations yet. The first robot is yours." },
   end: {
     title: (
       <>
-        Launch behind the <em>moat</em>.
+        Pick a robot. <em>Start building.</em>
       </>
     ),
-    lead: "Name, ticker, image. The curve is already set, and it is the same for everyone.",
-    button: "Launch a coin",
+    lead: "An arm, a robot dog or a humanoid. Name, ticker, image, and your coin opens its own station on the floor.",
+    button: "Launch a robot",
   },
 
   launch: {
     title: (
       <>
-        Launch it behind the <em>moat</em>.
+        Launch a <em>robot</em>.
       </>
     ),
     lead: (
       <>
-        Name, ticker, image. The curve is already set: it opens deep from the first trade and graduates at <Run /> its open, the same for every coin here.
+        Pick the robot your coin builds, then name it. <Fee /> of every trade goes into its parts pot, and each part is Funded the moment the pot covers its listed
+        price.
       </>
     ),
-    curveNote: "Written into LaunchLab as a rule on MOAT's platform. A launch with a shallower curve is rejected by the program itself, from this site or any other.",
-    done: "Live behind the moat.",
-    tickerPlaceholder: "MOAT",
+    curveNote: "LaunchLab's standard curve, the same for every station. After graduation the liquidity is locked for good, and its LP fees keep filling the pot.",
+    done: "Your station is on the floor.",
+    tickerPlaceholder: "BOLT",
+    feeLabel: "parts pot",
+    lpLabel: "locked with Burn & Earn, LP fees to the parts pot",
+    pills: ["Real parts list", "Receipts for every order"],
+    cta: "Launch and start building",
   },
   explore: {
     title: (
       <>
-        Every coin here, <em>behind the moat</em>.
+        The <em>floor</em>.
       </>
     ),
-    lead: "Search every coin launched on MOAT. Each one carries the same deep curve, and what the scan found in its first block.",
+    lead: "Every coin launched here is a station building one robot. Here is how far each one has got, and what it needs next.",
   },
   rewards: {
     title: (
       <>
-        Airdrops for the ones <em>who hold</em>.
+        Every order, <em>with its receipt</em>.
       </>
     ),
-    lead: "MOAT's treasury airdrops to each coin's biggest holders and to the top creators. Never to volume, never to callouts. Every airdrop is announced on X before it is sent, and every payout is listed below with its transaction.",
+    lead: "A part shows Ordered only once it has really been bought. Each order is listed here with the supplier, the order number and the receipt.",
   },
   coin: {
-    ours: "Behind the moat",
+    ours: "Station on ASSEMBLY",
     tokenNote: (
       <>
-        <b>MOAT's own token.</b> It trades on Raydium LaunchLab. Its holders get airdrops from the MOAT treasury, weighted by how long they hold.
+        <b>ASSEMBLY's own coin.</b> It builds robot #001, the humanoid, from its own fees, part by part, like every station here.
       </>
     ),
     proofNote: (
       <>
-        <b>Proof launch.</b> The first coin launched on MOAT's platform, kept live to show the curve and the scan working. It is not the $MOAT token.
+        <b>The first launch.</b> The first coin launched on ASSEMBLY's own platform.
       </>
     ),
-    notOurs: "This coin is on LaunchLab but was not launched on the MOAT curve, so it has none of MOAT's protections and no airdrops.",
+    notOurs: "This coin is on LaunchLab but was not launched on ASSEMBLY, so it isn't building a robot here.",
   },
   docs: {
     title: (
       <>
-        How the <em>moat</em> works.
+        How fees become <em>parts</em>.
       </>
     ),
-    lead: "Every rule on one page, with the numbers. The curve math runs in your browser from the same code the launch uses.",
-    curve: {
-      title: "Deep from the first trade. Still graduates.",
-      body: (
-        <>
-          <p>
-            Every coin on MOAT gets the same constant-product curve on Raydium LaunchLab. It opens at a market cap of <OpenSol /> (<OpenSol usd /> at today's SOL) and
-            graduates at <GradSol />, <Run /> its open. A standard LaunchLab coin opens at <StdOpen /> and has to climb <StdRun /> to graduate.
-          </p>
-          <p>
-            Opening deep is what makes the first block expensive. A bundle that wants a quarter of the supply has to pay for it at real prices, and it has little room
-            left to dump into before graduation.
-          </p>
-        </>
-      ),
-    },
+    lead: "Every rule on one page. Prices come from each design's public parts list, and every number on the site is read from the chain or from that list.",
     faq: [
       {
-        q: "Why open deep instead of almost zero?",
-        a: "Because the cheap first block is where bundles make their money. Opening deep turns that block into a real price for everyone, bundlers included.",
+        q: "Where do the prices come from?",
+        a: "From each design's own public bill of materials: SO-101 for the arm, Pupper v3 for the dog and Berkeley Humanoid Lite for the humanoid. Every part on a station links to the page its price comes from.",
       },
       {
-        q: "Does a deep open mean less upside?",
+        q: "What does Funded mean, and what does Ordered mean?",
+        a: "Funded: the pot covered the part's listed price at the SOL price of that moment, and that SOL is set aside for the part. Ordered: the part has really been bought, and the receipt is on the station and on the receipts page. A part is never shown as Ordered without one.",
+      },
+      {
+        q: "What happens after a coin graduates?",
         a: (
           <>
-            On the curve, yes: it is a <Run /> climb. After graduation the coin trades freely on Raydium like any other. What you give up is the part of a launch that
-            bundles usually take.
+            The liquidity is locked with Raydium's Burn & Earn, so nobody can pull it. The lock keeps earning LP fees, and those fees are harvested into the same coin's pot,
+            each harvest with its transaction.
           </>
         ),
       },
       {
-        q: "Why no lock for airdrops?",
-        a: "A lock is a program you have to trust and a bag you can't move. The chain already records when a wallet last sold, so the streak needs neither.",
+        q: "Who builds the robot?",
+        a: "The ASSEMBLY team buys each Funded part from the supplier on the list and posts the order here and on X, with its receipt. Robot #001, the humanoid, is funded by ASSEMBLY's own coin.",
       },
       {
-        q: "Can the team change the rule?",
-        a: "The rule sits on MOAT's platform account and only the platform wallet can update it. Any change is a public transaction on that account, which you can watch on Solscan.",
-      },
-      {
-        q: "Where does $MOAT trade, and what is the proof launch?",
-        a: (
-          <>
-            $MOAT is MOAT's own token and trades on Raydium LaunchLab. Its holders get airdrops from the treasury, weighted by hold streak like every coin here. The first
-            coin launched on MOAT's own platform, also ticker MOAT, is kept live as proof that the curve works: two snipers bought its first block and sold within
-            seconds. {PROOF_LAUNCH && <Link to={`/c/${PROOF_LAUNCH}`}>See the proof launch →</Link>}
-          </>
-        ),
+        q: "Can the pot be spent on anything else?",
+        a: "No. A coin's pot only buys the next part on its own robot's list. Every order is public, with the receipt, and every pot can be checked against its pool on chain.",
       },
     ],
   },
   og: {
-    lead: (
-      <>
-        Too deep to bundle. Graduates at <Run />.
-        <br />
-        <b>Airdrops for holders, not bots.</b>
-      </>
-    ),
+    lead: "An arm, a robot dog or a humanoid, each with a real parts list. Trading fees fund it part by part.",
     chips: [
       <>
         <i>
           <OpenSol /> → <GradSol />
         </i>{" "}
-        every coin
+        LaunchLab curve
       </>,
       <>
         <i>

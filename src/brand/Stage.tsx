@@ -9,6 +9,7 @@ import { BRAND } from "../../shared/brand";
 import { ROBOTS, bomTotal, progress, type RobotKind } from "../../shared/robots";
 import { Exploded } from "./drawing/Exploded";
 import "./assembly.css";
+import HomeMore from "./HomeMore";
 import { GEOMS } from "./drawing";
 import { money, pad } from "./fmt";
 
@@ -19,12 +20,12 @@ export type Factory = {
   ordered: number; // parts ordered, with receipts
   updated: number; // ms timestamp of the chain read
   treasury?: string; // the wallet the pots live in
-  flagship: { mint?: string; robot: RobotKind; number: number; potUsd: number; potSol: number; ordered: number[] };
+  flagship: { mint?: string; robot: RobotKind; number: number; potUsd: number; potSol: number; ordered: number[]; funded?: number; toNextUsd?: number };
 };
 
 const EMPTY: Factory = { robots: 0, partsFunded: 0, solToParts: 0, ordered: 0, updated: 0, flagship: { robot: "humanoid", number: 1, potUsd: 0, potSol: 0, ordered: [] } };
 
-function useNarrow() {
+export function useNarrow() {
   const q = "(max-width: 860px)";
   const [n, setN] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
   useEffect(() => {
@@ -83,12 +84,15 @@ export default function Stage() {
   const narrow = useNarrow();
   const fl = f.flagship ?? EMPTY.flagship;
   const robot = ROBOTS[fl.robot];
-  const pr = progress(robot, fl.potUsd);
+  const calc = progress(robot, fl.potUsd);
+  const funded = fl.funded ?? calc.funded;
+  const pr = { ...calc, funded, next: robot.parts[funded], toNext: fl.toNextUsd ?? calc.toNext };
   const total = bomTotal(robot);
   const toNext = pr.next ? money(pr.toNext) : undefined;
   const station = fl.mint ? `/c/${fl.mint}` : "/live";
 
   return (
+    <>
     <section className="stage">
       <FactoryBoard f={f} />
       <div className="sheet">
@@ -168,5 +172,7 @@ export default function Stage() {
         </Link>
       </div>
     </section>
+    <HomeMore />
+    </>
   );
 }

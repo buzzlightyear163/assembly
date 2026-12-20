@@ -13,6 +13,7 @@ import { markSvg } from "../lib/mark";
 import { ACTIVE_LAYOUT } from "../lib/preview";
 import CurveVisual from "../visuals/CurveVisual";
 import { HeroVisual } from "../visuals/HeroVisual";
+import BrandArt, { BRAND_ART } from "../brand/BrandArt";
 
 export default function BrandStage({ kind }: { kind: string }) {
   useEffect(() => {
@@ -33,6 +34,8 @@ export default function BrandStage({ kind }: { kind: string }) {
         <Mark size={180} />
       </div>
     );
+
+  if (BRAND_ART.includes(kind)) return <BrandArt kind={kind} />;
 
   const [a, b] = COPY.hero.title;
   const chips = COPY.og?.chips ?? [

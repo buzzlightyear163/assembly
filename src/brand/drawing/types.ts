@@ -25,4 +25,5 @@ export type Geom = {
   pieces: Piece[];
   callouts: Callout[];
   axes?: string; // center lines of the assembly, drawn faint under everything
+  ground?: string; // a table top or the floor, drawn as a hatched line
 };

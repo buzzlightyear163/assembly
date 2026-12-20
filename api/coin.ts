@@ -1,10 +1,11 @@
 import { waitUntil } from "@vercel/functions";
-import { HttpError, handle, tokenCa, pk } from "./_lib/solana";
+import { HttpError, handle, tokenCa, pk, treasuryWallet } from "./_lib/solana";
 import { FEATURES } from "../shared/brand";
 import { putJson, readJson } from "./_lib/store";
 import { loadCoins } from "./_lib/coins";
 import { getScan, type Scan } from "./_lib/scan";
 import { loadHolders } from "./_lib/holders";
+import { allStations } from "./_lib/stations";
 
 type Holders = Awaited<ReturnType<typeof loadHolders>>;
 
@@ -47,6 +48,10 @@ export default handle(async (req, res) => {
         creatorFlag: scan.creatorFlag,
       };
   }
+  // ASSEMBLY: the station this coin runs, with its pot, parts and orders.
+  const st = await allStations().catch(() => null);
+  const station = st?.stations.find((s) => s.mint === mint) ?? null;
+  const orders = st?.orders.filter((o) => o.mint === mint) ?? [];
   res.setHeader("Cache-Control", "s-maxage=8, stale-while-revalidate=30");
-  return { coin, scan, holders, now: Math.floor(Date.now() / 1000) };
+  return { coin, scan, holders, station, orders, treasury: treasuryWallet(), now: Math.floor(Date.now() / 1000) };
 });

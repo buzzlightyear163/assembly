@@ -14,18 +14,18 @@ import { Footer, Header } from "./components/Chrome";
 import Home from "./pages/Home";
 
 const Launch = lazy(() => import("./pages/Launch"));
-const Explore = lazy(() => import("./pages/Explore"));
-const CoinPage = lazy(() => import("./pages/Coin"));
-const Rewards = lazy(() => import("./pages/Rewards"));
-const Docs = lazy(() => import("./pages/Docs"));
+const Explore = lazy(() => import("./brand/pages/Floor"));
+const CoinPage = lazy(() => import("./brand/pages/Station"));
+const Rewards = lazy(() => import("./brand/pages/Receipts"));
+const Docs = lazy(() => import("./brand/pages/Docs"));
 const Setup = lazy(() => import("./pages/Setup"));
 const BrandStage = lazy(() => import("./pages/BrandStage"));
 
 const TITLES: Record<string, string> = {
   "/": `${BRAND.name} · ${BRAND.tagline.replace(/\.$/, "")}`,
-  "/launch": `Launch a coin · ${BRAND.name}`,
-  "/live": `Explore · ${BRAND.name}`,
-  "/rewards": `${FEATURES.airdrops ? "Rewards" : "Treasury"} · ${BRAND.name}`,
+  "/launch": `Launch a robot · ${BRAND.name}`,
+  "/live": `The floor · ${BRAND.name}`,
+  "/rewards": `Receipts · ${BRAND.name}`,
   "/docs": `Docs · ${BRAND.name}`,
   "/setup": `Setup · ${BRAND.name}`,
 };
