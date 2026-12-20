@@ -25,7 +25,7 @@ export type StationRow = {
   state: StationState;
   ordered: number[];
 };
-export type FactoryFull = Factory & { stations: StationRow[]; solUsd: number };
+export type FactoryFull = Omit<Factory, "stations"> & { stations: StationRow[]; solUsd: number };
 
 type Sort = "close" | "new" | "funded";
 const SORTS: { id: Sort; label: string }[] = [
