@@ -5,8 +5,11 @@
 //   labels  Funded and Ordered, and what each one means
 //   flow    from a trade to a part
 //   finished robot #001 as it will look with all 21 parts, in 3D
+//   costs    where robot #001's $4,312 goes
+//   plan     robot #001's build in three stages, and where it is now (part 01)
+//   apart    robot #001 pulled apart in 3D, every part in place of the finished drawing
 // Nothing here shows a status that isn't true: only part01 shows one, and it is the state robot #001 is in.
-// part01 and finished use the 3D view, so film them with WebGL on (scripts/post_art.py does) and ?shot=1.
+// part01, finished and apart use the 3D view, so film them with WebGL on (scripts/post_art.py does) and ?shot=1.
 
 import { Mark } from "./Mark";
 import { Exploded } from "./drawing/Exploded";
@@ -27,6 +30,9 @@ export default function PostArt() {
       {n === "labels" && <Labels />}
       {n === "flow" && <Flow />}
       {n === "finished" && <Finished />}
+      {n === "costs" && <Costs />}
+      {n === "plan" && <Plan />}
+      {n === "apart" && <Apart />}
       <Foot />
     </div>
   );
@@ -230,6 +236,120 @@ function Flow() {
         ))}
       </ol>
       <p className="pa-note">After graduation the liquidity is locked with Burn & Earn, and its LP fees keep filling the same pot.</p>
+    </div>
+  );
+}
+
+const H = ROBOTS.humanoid;
+const sum = (ns: number[]) => H.parts.filter((p) => ns.includes(p.n)).reduce((a, p) => a + p.usd, 0);
+const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+function Costs() {
+  const total = bomTotal(H);
+  const act = sum(range(6, 16));
+  const rest = H.parts.filter((p) => p.n < 6 || p.n > 16).sort((a, b) => b.usd - a.usd);
+  const pct = (v: number) => `${Math.round((v / total) * 100)}%`;
+  return (
+    <div className="pa-costs">
+      <div className="pa-head">
+        <span className="pa-eye">Robot #001 · {H.design}</span>
+        <h1>Where the {money(total)} goes.</h1>
+      </div>
+      <div className="pa-bar">
+        <span className="pa-bar-act" style={{ width: `${(act / total) * 100}%` }}>
+          <b>11 actuator pairs</b>
+          <i>
+            {money(act)} · {pct(act)}
+          </i>
+        </span>
+        {rest.map((p) => (
+          <span key={p.n} className="pa-bar-seg" style={{ width: `${(p.usd / total) * 100}%` }} />
+        ))}
+      </div>
+      <div className="pa-legend">
+        <div className="pa-leg-big">
+          <span className="pa-sw tape" />
+          <b>Actuators</b>
+          <span>Five pairs at $376, six at $272. Every joint in the legs and arms.</span>
+          <span className="mono">{money(act)}</span>
+        </div>
+        <ul className="pa-leg">
+          {rest.map((p) => (
+            <li key={p.n}>
+              <span className="pa-sw" />
+              <span>
+                {pad(p.n, 2)} {p.name}
+              </span>
+              <span className="mono">{money(p.usd)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function Plan() {
+  const stages = [
+    { r: [1, 5], t: "Frame and brain", d: "Torso frame, IMU, battery, compute, CAN bus" },
+    { r: [6, 16], t: "Actuators", d: "Eleven pairs: hips, knees, ankles, shoulders, elbows" },
+    { r: [17, 21], t: "Hands and skin", d: "Grippers, USB hubs, printed shell, fasteners, wiring" },
+  ];
+  let run = 0;
+  return (
+    <div className="pa-plan">
+      <div className="pa-head">
+        <span className="pa-eye">Robot #001 · the build, in order</span>
+        <h1>Three stages. 21 parts.</h1>
+      </div>
+      <div className="pa-stages">
+        {stages.map((st, i) => {
+          const cost = sum(range(st.r[0], st.r[1]));
+          run += cost;
+          return (
+            <div key={st.t} className={`pa-stage${i === 0 ? " now" : ""}`}>
+              <span className="mono pa-n">
+                Parts {pad(st.r[0], 2)}–{pad(st.r[1], 2)}
+              </span>
+              <b>{st.t}</b>
+              <p>{st.d}</p>
+              <div className="pa-stage-f">
+                <span className="mono">{money(cost)}</span>
+                <span className="mono dim">{money(run)} so far</span>
+              </div>
+              {i === 0 && <span className="art-tape pa-now">Now · part 01, {money(H.parts[0].usd)}</span>}
+            </div>
+          );
+        })}
+      </div>
+      <p className="pa-note">Each part is funded in this order, and each one shows up on the station the moment it is.</p>
+    </div>
+  );
+}
+
+function Apart() {
+  return (
+    <div className="pa-split">
+      <div className="pa-copy">
+        <span className="pa-eye">Robot #001 · exploded view</span>
+        <h1>
+          Every part,
+          <br />
+          pulled apart.
+        </h1>
+        <p>
+          The finished robot #001 in the station's exploded view. All {H.parts.length} parts, each with its price and the page that price comes from. Turn it, take it
+          apart, point at any part.
+        </p>
+        <div className="pa-chips">
+          <span>Build</span>
+          <span>Assembled</span>
+          <span className="art-tape">Exploded</span>
+        </div>
+      </div>
+      <div className="pa-3d">
+        <Robot3D robot="humanoid" parts={H.parts} funded={H.parts.length} toNextUsd={0} mode="exploded" spin={false} resetKey={0} reserveRight={0} interactive={false} zoom={1.22} />
+      </div>
     </div>
   );
 }

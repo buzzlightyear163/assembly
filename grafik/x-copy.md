@@ -164,3 +164,43 @@ See it on the floor: assemblyfloor.xyz
 
 After graduation, the liquidity is locked with Burn & Earn, and its LP fees keep filling the same pot. The robot keeps getting built after the curve is done.
 ```
+
+
+## Fler inlägg, omgång 2 (bara robot #001, inga launches)
+
+### Var pengarna går · bild: costs.png
+```text
+81% of robot #001 is joints.
+
+Its $4,312 parts list splits like this: 11 actuator pairs make up $3,512. Everything else, from the compute to the printed shell, is $800.
+
+See every line: assemblyfloor.xyz
+
+→ Five pairs at $376 and six at $272, one for every joint in the legs and arms
+→ Printed shell $200, compute $129, wiring $123
+→ The cheapest part is the IMU, at $13
+
+All of it from the design's own public parts list.
+```
+
+### Tre steg · bild: plan.png
+```text
+Robot #001 gets built in three stages.
+
+Parts 01–05, the frame and brain: $319. Parts 06–16, eleven actuator pairs: $3,512. Parts 17–21, hands, shell and wiring: $481.
+
+Where it is now: assemblyfloor.xyz
+
+It's on part 01, the $39 torso frame. Each part gets funded in this order, and the station shows it the moment it happens.
+```
+
+### Isärplockad · bild: apart.png
+```text
+Robot #001, pulled apart.
+
+This is the station's exploded view of the finished humanoid: all 21 parts, each one with its price and the page that price comes from.
+
+Take it apart yourself: assemblyfloor.xyz
+
+Turn it, zoom in, point at any part. Switch to Build to see where it stands today: every part dashed, part 01 next.
+```

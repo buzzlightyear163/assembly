@@ -31,11 +31,12 @@ type Props = {
   className?: string;
   reserveRight?: number; // px on the right covered by a panel on wide screens; the callout stays clear of it
   interactive?: boolean; // false: no dragging or hover (a small preview)
+  zoom?: number; // >1 moves the camera further out (for stills that need room, like the exploded view)
 };
 
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
-export function Robot3D({ robot: kind = "humanoid", parts, funded, toNextUsd, mode, spin, resetKey, className = "", reserveRight = 400, interactive = true }: Props) {
+export function Robot3D({ robot: kind = "humanoid", parts, funded, toNextUsd, mode, spin, resetKey, className = "", reserveRight = 400, interactive = true, zoom = 1 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const call = useRef<HTMLDivElement>(null);
   const callLine = useRef<SVGPathElement>(null);
@@ -103,7 +104,7 @@ export function Robot3D({ robot: kind = "humanoid", parts, funded, toNextUsd, mo
       const w = el.clientWidth,
         h = el.clientHeight;
       const narrow = w / h < 0.9;
-      const d = narrow ? view.distNarrow : view.dist;
+      const d = (narrow ? view.distNarrow : view.dist) * zoom;
       camera.position.set(target.x + Math.sin(0.55) * d, target.y + view.lift + d * 0.16, target.z + Math.cos(0.55) * d);
       controls.target.copy(target);
       controls.update();
