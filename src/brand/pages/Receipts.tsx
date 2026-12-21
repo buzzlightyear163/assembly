@@ -193,23 +193,42 @@ function AdminDesk({ stations }: { stations: List["stations"] }) {
   return (
     <section className="panel admin">
       <div className="panel-h">
-        <h3>Admin · record an order</h3>
-        <span className="panel-aside">signed in your wallet</span>
+        <h3>Admin</h3>
+        <span className="panel-aside">signed in your wallet, costs nothing</span>
       </div>
       <div className="panel-b">
+        <label className="field">
+          <span className="field-l">Station</span>
+          <select className="input" value={mint} onChange={(e) => setMint(e.target.value)}>
+            {stations.map((s) => (
+              <option key={s.mint} value={s.mint}>
+                {pad(s.number, 3)} · ${s.symbol} · {ROBOTS[s.robot].name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <h4 className="admin-h">1 · Record SOL moved into this station's pot</h4>
+        <p className="hint">After you send SOL to the treasury for this station, enter the amount and the transaction here. The next parts turn Funded by themselves.</p>
         <div className="row2">
           <label className="field">
-            <span className="field-l">Station</span>
-            <select className="input" value={mint} onChange={(e) => setMint(e.target.value)}>
-              {stations.map((s) => (
-                <option key={s.mint} value={s.mint}>
-                  {pad(s.number, 3)} · ${s.symbol} · {ROBOTS[s.robot].name}
-                </option>
-              ))}
-            </select>
+            <span className="field-l">SOL moved in</span>
+            <input className="input" inputMode="decimal" placeholder="0.25" value={sol} onChange={(e) => setSol(e.target.value)} />
           </label>
           <label className="field">
-            <span className="field-l">Funded part</span>
+            <span className="field-l">Transaction</span>
+            <input className="input" placeholder="the transfer's signature" value={htx} onChange={(e) => setHtx(e.target.value)} />
+          </label>
+        </div>
+        <button className="btn-tape" disabled={busy || !sol || !htx} onClick={saveHarvest}>
+          Record SOL moved in
+        </button>
+        {err && <p className="err">{err}</p>}
+
+        <h4 className="admin-h">2 · Mark a part as Ordered (only after you have bought it)</h4>
+        <div className="row2">
+          <label className="field">
+            <span className="field-l">Funded part you bought</span>
             <select className="input" value={p?.n ?? ""} onChange={(e) => setPart(Number(e.target.value))}>
               {orderable.length === 0 && <option value="">No funded part left to order</option>}
               {orderable.map((x) => (
@@ -219,51 +238,32 @@ function AdminDesk({ stations }: { stations: List["stations"] }) {
               ))}
             </select>
           </label>
-        </div>
-        <div className="row2">
           <label className="field">
             <span className="field-l">Supplier</span>
             <input className="input" placeholder={p?.supplier} value={supplier} onChange={(e) => setSupplier(e.target.value)} />
           </label>
+        </div>
+        <div className="row2">
           <label className="field">
             <span className="field-l">Order number</span>
             <input className="input" value={ref} onChange={(e) => setRef(e.target.value)} />
           </label>
-        </div>
-        <div className="row2">
           <label className="field">
             <span className="field-l">Paid, USD</span>
             <input className="input" inputMode="decimal" placeholder={p ? String(p.usd) : ""} value={usd} onChange={(e) => setUsd(e.target.value)} />
           </label>
-          <label className="field">
-            <span className="field-l">Payment transaction (optional)</span>
-            <input className="input" value={tx} onChange={(e) => setTx(e.target.value)} />
-          </label>
         </div>
+        <label className="field">
+          <span className="field-l">Payment transaction (optional)</span>
+          <input className="input" value={tx} onChange={(e) => setTx(e.target.value)} />
+        </label>
         <label className="field">
           <span className="field-l">Receipt (PNG, JPG, WEBP or PDF). Black out your address first.</span>
           <input className="input" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" onChange={async (e) => setReceipt(e.target.files?.[0] ? await readFile(e.target.files[0]) : null)} />
         </label>
-        <button className="btn-tape" disabled={busy || !p || !ref || !receipt} onClick={saveOrder}>
+        <button className="btn-ink" disabled={busy || !p || !ref || !receipt} onClick={saveOrder}>
           Mark as Ordered
         </button>
-
-        <h4 className="admin-h">Record SOL moved into a pot</h4>
-        <p className="hint">LP fees harvested after graduation, or $ASSEMBLY's fees moved in for robot #001.</p>
-        <div className="row2">
-          <label className="field">
-            <span className="field-l">SOL moved into this station's pot</span>
-            <input className="input" inputMode="decimal" value={sol} onChange={(e) => setSol(e.target.value)} />
-          </label>
-          <label className="field">
-            <span className="field-l">Transaction</span>
-            <input className="input" value={htx} onChange={(e) => setHtx(e.target.value)} />
-          </label>
-        </div>
-        <button className="btn-ink" disabled={busy || !sol || !htx} onClick={saveHarvest}>
-          Record it
-        </button>
-        {err && <p className="err">{err}</p>}
       </div>
     </section>
   );
