@@ -84,3 +84,83 @@ When a part is bought, the receipt goes up on its station. After a coin graduate
 
 The robot keeps getting built after the curve is done.
 ```
+
+
+## Fler inlägg (push, med bilder i grafik/posts/)
+
+### Robot #001 – del 01 (422 tecken) · bild: part01.png
+```text
+Robot #001 starts with a $39 torso frame.
+
+$ASSEMBLY is building a Berkeley Humanoid Lite: 21 parts, $4,312, every price from its public parts list. Right now all 21 are dashed outlines. Part 01 is next.
+
+Watch it get built: assemblyfloor.xyz
+
+When the pot covers $39, the frame turns Funded and slides into place in 3D. When it's bought, the receipt goes up on the station.
+
+Then part 02. Then 03. Twenty-one times.
+```
+
+### Färdiga robot #001 i 3D (346 tecken) · bild: finished.png
+```text
+This is robot #001 with every part in place.
+
+A Berkeley Humanoid Lite: 22 degrees of freedom, 21 parts, $4,312 on its public parts list. On its station, every part stays a dashed outline until the pot pays for it.
+
+Follow the build: assemblyfloor.xyz
+
+Every Funded part, every order and every receipt shows up on the station as it happens.
+```
+
+### Funded vs Ordered (356 tecken) · bild: labels.png
+```text
+Funded isn't ordered. On ASSEMBLY those are two labels, and the difference matters.
+
+Funded: the pot covered the part's listed price, and that SOL is set aside for it.
+Ordered: the part has really been bought, receipt on the station.
+
+assemblyfloor.xyz
+
+A part never shows Ordered without its receipt. The supplier and the order number go up with it.
+```
+
+### Hela dellistan (472 tecken) · bild: bom.png
+```text
+21 parts. $4,312. Here is all of it.
+
+Robot #001 is a Berkeley Humanoid Lite, an open design from UC Berkeley. Every part on its station has a supplier, a price and a link to the page that price comes from.
+
+The full list: assemblyfloor.xyz
+
+→ 11 actuator pairs, the biggest cost: five at $376 and six at $272
+→ Compute, IMU, battery and CAN bus
+→ Printed shell, grippers, wiring and fasteners
+
+No mystery roadmap. Just the bill of materials, funded from the top.
+```
+
+### Tre robotar – efter /setup (405 tecken) · bild: three.png
+```text
+An arm for $152. A robot dog for $1,846. A humanoid for $4,312.
+
+Launch a coin on ASSEMBLY and pick one. Its trading fees fund that robot part by part, from a real open-source parts list.
+
+Launch a robot: assemblyfloor.xyz/launch
+
+→ Arm: SO-101, 12 parts, 6 DOF
+→ Robot dog: Pupper v3, 15 parts, 12 DOF
+→ Humanoid: Berkeley Humanoid Lite, 21 parts, 22 DOF
+
+Every coin opens its own station on the floor.
+```
+
+### Från trade till del – efter /setup (429 tecken) · bild: flow.png
+```text
+Every trade on an ASSEMBLY coin pays for a piece of a robot.
+
+1% of each trade goes into that coin's own parts pot. When the pot covers the next part's listed price, the part is Funded. When it's bought, the receipt goes up.
+
+See it on the floor: assemblyfloor.xyz
+
+After graduation, the liquidity is locked with Burn & Earn, and its LP fees keep filling the same pot. The robot keeps getting built after the curve is done.
+```

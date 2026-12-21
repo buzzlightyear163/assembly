@@ -4,21 +4,24 @@
 //   /?__brand=banner                     the 1500×500 X banner (bottom left kept empty for the profile picture; everything
 //                                        inside x 170–1330, because the X app on phones crops the sides)
 //   /?__brand=drawing&robot=dog&funded=5 one robot's sheet, for checking the drawings
+//   /?__brand=post&n=bom                 1600×900 images for X posts (see PostArt.tsx)
 
 import { Mark } from "./Mark";
 import { Exploded } from "./drawing/Exploded";
 import { GEOMS } from "./drawing";
 import { ROBOTS, bomTotal, type RobotKind } from "../../shared/robots";
 import { money } from "./fmt";
+import PostArt from "./PostArt";
 import "./assembly.css";
 
 const q = new URLSearchParams(window.location.search);
 
-export const BRAND_ART = ["og", "pfp", "banner", "drawing"];
+export const BRAND_ART = ["og", "pfp", "banner", "drawing", "post"];
 
 export default function BrandArt({ kind }: { kind: string }) {
   if (kind === "pfp") return <Pfp />;
   if (kind === "banner") return <Banner />;
+  if (kind === "post") return <PostArt />;
   if (kind === "drawing") {
     const robot = (q.get("robot") as RobotKind) || "humanoid";
     const funded = Number(q.get("funded") ?? 6);
