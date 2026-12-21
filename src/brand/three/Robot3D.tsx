@@ -304,7 +304,9 @@ export function Robot3D({ robot: kind = "humanoid", parts, funded, toNextUsd, mo
             line.setAttribute("d", `M${ax.toFixed(1)} ${ay.toFixed(1)}L${bx.toFixed(1)} ${(ly + 54).toFixed(1)}`);
           } else {
             // to the right of the part, clear of the side panel on wide screens
-            const room = w > 1100 ? w - st.reserveRight : w - 10;
+            // the first screen's panel covers the right side above 860px (340px wide, 300px up to 1180px)
+            const reserve = st.reserveRight > 0 && w > 860 ? (w > 1180 ? st.reserveRight : st.reserveRight - 40) : 10;
+            const room = w - reserve;
             const lx = Math.max(10, Math.min(room - 230, ax + 110));
             const ly = Math.max(40, Math.min(h - 120, ay - 64));
             c.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px)`;
