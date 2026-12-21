@@ -13,7 +13,7 @@ import {
 import { NATIVE_MINT } from "@solana/spl-token";
 import { BRAND, PROOF_LAUNCH } from "../../shared/brand";
 
-// RPC_URL may be the full Helius link, the link without https://, or just the API key. All three work.
+// The RPC may be given as the full Helius link, the link without https://, or just the API key. All three work.
 function resolveRpc(raw: string | undefined): string | null {
   const v = (raw || "")
     .trim()
@@ -26,7 +26,11 @@ function resolveRpc(raw: string | undefined): string | null {
   if (/^[A-Za-z0-9-]{20,}$/.test(key)) return `https://mainnet.helius-rpc.com/?api-key=${key}`;
   return null;
 }
-const RESOLVED_RPC = resolveRpc(process.env.RPC_URL);
+// The key can sit under RPC_URL, HELIUS_API_KEY or the project's own name (assembly / ASSEMBLY); the first that works wins.
+const RESOLVED_RPC =
+  [process.env.RPC_URL, process.env.HELIUS_API_KEY, process.env.assembly, process.env.ASSEMBLY, process.env[BRAND.name.toLowerCase()], process.env[BRAND.name.toUpperCase()]]
+    .map(resolveRpc)
+    .find(Boolean) ?? null;
 export const RPC_URL = RESOLVED_RPC || "https://api.mainnet-beta.solana.com";
 // The free public RPC throttles heavy calls, so scans read less from it.
 export const PUBLIC_RPC = !RESOLVED_RPC;
