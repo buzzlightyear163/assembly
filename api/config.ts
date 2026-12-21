@@ -1,5 +1,5 @@
 import { PublicKey } from "@solana/web3.js";
-import { tokenCa, activePlatform, connection, handle, ownPlatformId, ruleIdFor, solUsd, treasuryWallet } from "./_lib/solana";
+import { tokenCa, activePlatform, connection, handle, ownPlatformId, ruleIdFor, solUsd, treasuryWallet, PUBLIC_RPC } from "./_lib/solana";
 import { BRAND } from "../shared/brand";
 import { ENFORCE, LL } from "../shared/curve";
 
@@ -38,6 +38,7 @@ export default handle(async (_req, res) => {
     platform,
     ownPlatformExpected: own?.toBase58() ?? null,
     platformAdmin: (process.env.PLATFORM_ADMIN || "").trim() || null,
+    rpc: PUBLIC_RPC ? "public" : "own", // whether a Helius key is set (the key itself is never shown)
     ruleLive: ENFORCE ? !!(platform?.own && platform.restrictCurveParam && ruleAcc) : !!platform?.own,
     treasury: treasuryWallet(),
     protocolFee: LL.protocolFee,
