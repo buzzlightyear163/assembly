@@ -12,6 +12,7 @@ import { ROBOTS, type Order, type RobotKind } from "../../../shared/robots";
 import { BRAND } from "../../../shared/brand";
 import { money, pad } from "../fmt";
 import { COPY } from "../copy";
+import { ConnectButton } from "../../components/Chrome";
 
 type List = { orders: Order[]; stations: { mint: string; number: number; symbol: string; robot: RobotKind; funded: number; ordered: number[] }[] };
 
@@ -102,6 +103,17 @@ export default function Receipts() {
         )}
 
         {admin && data && <AdminDesk stations={data.stations} />}
+        {!publicKey && config?.platformAdmin && (
+          <div className="rc-admin-hint">
+            <span>Run ASSEMBLY? Connect the treasury wallet to record orders and SOL moved into a pot.</span>
+            <ConnectButton />
+          </div>
+        )}
+        {!!publicKey && !admin && config?.platformAdmin && (
+          <p className="hint rc-admin-hint-s">
+            Connected wallet isn't the treasury. To record orders, switch to the treasury account in your wallet and reload.
+          </p>
+        )}
       </div>
     </main>
   );

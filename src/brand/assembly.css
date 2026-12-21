@@ -2984,3 +2984,19 @@ a.panel-aside {
 .pa-mini .mono {
   font-size: 17px;
 }
+
+.rc-admin-hint {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border: 1.5px dashed var(--ink);
+  padding: 14px 18px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.rc-admin-hint-s {
+  margin-top: 18px;
+}
