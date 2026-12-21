@@ -223,3 +223,30 @@ The first coin launched on the platform becomes station 002.
 
 Every coin builds a robot.
 ```
+
+
+## Uppdatering: del 01 funded · bild: funded01.png
+```text
+Part 01 is funded.
+
+Robot #001's torso frame, $39, just went from a dashed outline to the first solid part on its station. 0.674 SOL is set aside for it, and the move is on chain.
+
+See it: assemblyfloor.xyz
+
+→ 01/21 parts funded
+→ Next: part 02, the IMU. $12 to go
+→ When the frame is bought, the receipt goes up and it turns Ordered
+
+One down. Twenty to go.
+```
+
+## Station 002 (valfritt)
+```text
+Station 002 is open.
+
+The first coin launched on ASSEMBLY's own platform, $ACAT, picked the arm: the SO-101, 12 parts, $152. 1% of every $ACAT trade now fills its parts pot. Its first part is the printed frame set, $29.90.
+
+The floor: assemblyfloor.xyz
+
+Two stations, two robots, one floor.
+```

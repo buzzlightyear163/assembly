@@ -8,6 +8,7 @@
 //   costs    where robot #001's $4,312 goes
 //   plan     robot #001's build in three stages, and where it is now (part 01)
 //   apart    robot #001 pulled apart in 3D, every part in place of the finished drawing
+//   funded01 part 01 funded: the real state after the first pot move (01/21, part 02 next, $12 to go)
 //   update   the floor is open: what is live now, and where robot #001 stands (00/21, part 01 next)
 // Nothing here shows a status that isn't true: only part01 shows one, and it is the state robot #001 is in.
 // part01, finished and apart use the 3D view, so film them with WebGL on (scripts/post_art.py does) and ?shot=1.
@@ -35,6 +36,7 @@ export default function PostArt() {
       {n === "plan" && <Plan />}
       {n === "apart" && <Apart />}
       {n === "update" && <Update />}
+      {n === "funded01" && <Funded01 />}
       <Foot />
     </div>
   );
@@ -399,6 +401,33 @@ function Update() {
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+function Funded01() {
+  const p1 = H.parts[0];
+  const p2 = H.parts[1];
+  return (
+    <div className="pa-split">
+      <div className="pa-copy">
+        <span className="pa-eye">Robot #001 · update</span>
+        <h1>
+          Part 01
+          <br />
+          is funded.
+        </h1>
+        <p>
+          The {money(p1.usd)} {p1.name.toLowerCase()} is the first solid part on robot #001. 0.674 SOL is set aside for it. Next up: part 02, the {p2.name}, {money(p2.usd)}.
+        </p>
+        <div className="pa-chips">
+          <span className="art-tape">01/21 funded</span>
+          <span>Next · {p2.name} · $12 to go</span>
+        </div>
+      </div>
+      <div className="pa-3d">
+        <Robot3D robot="humanoid" parts={H.parts} funded={1} toNextUsd={12} mode="build" spin={false} resetKey={0} reserveRight={0} interactive={false} />
       </div>
     </div>
   );

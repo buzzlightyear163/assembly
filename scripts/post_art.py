@@ -9,7 +9,7 @@ PORT = 5214
 OUT = os.path.join(_lp.ROOT, "grafik", "posts")
 os.makedirs(OUT, exist_ok=True)
 names = sys.argv[1:] or ["bom", "part01", "three", "labels", "flow", "finished", "costs", "plan", "apart"]
-GL = {"part01", "finished", "apart"}  # 3D frames: WebGL on, ?shot=1 for an instant still, more time to render
+GL = {"part01", "finished", "apart", "funded01"}  # 3D frames: WebGL on, ?shot=1 for an instant still, more time to render
 server = _lp.serve(PORT)
 try:
     with sync_playwright() as pw:
