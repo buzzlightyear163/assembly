@@ -250,3 +250,17 @@ The floor: assemblyfloor.xyz
 
 Two stations, two robots, one floor.
 ```
+
+
+## Uppdatering: del 02 funded · bild: funded02.png
+```text
+Part 02 is funded.
+
+Robot #001 now has its IMU, the $13 sensor that tells it which way is up. Two solid parts on its station, 0.225 SOL set aside for this one, every move on chain.
+
+Watch it fill in: assemblyfloor.xyz
+
+→ 02/21 parts funded
+→ Next: part 03, the battery. $67 to go
+→ Parts 01–05 are the frame and brain: $319 in all
+```

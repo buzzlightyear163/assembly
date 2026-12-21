@@ -9,6 +9,7 @@
 //   plan     robot #001's build in three stages, and where it is now (part 01)
 //   apart    robot #001 pulled apart in 3D, every part in place of the finished drawing
 //   funded01 part 01 funded: the real state after the first pot move (01/21, part 02 next, $12 to go)
+//   funded   any "part N is funded" update: &k=<parts funded>&togo=<USD to the next part>&sol=<SOL set aside for part k>
 //   update   the floor is open: what is live now, and where robot #001 stands (00/21, part 01 next)
 // Nothing here shows a status that isn't true: only part01 shows one, and it is the state robot #001 is in.
 // part01, finished and apart use the 3D view, so film them with WebGL on (scripts/post_art.py does) and ?shot=1.
@@ -37,6 +38,7 @@ export default function PostArt() {
       {n === "apart" && <Apart />}
       {n === "update" && <Update />}
       {n === "funded01" && <Funded01 />}
+      {n === "funded" && <FundedN />}
       <Foot />
     </div>
   );
@@ -428,6 +430,43 @@ function Funded01() {
       </div>
       <div className="pa-3d">
         <Robot3D robot="humanoid" parts={H.parts} funded={1} toNextUsd={12} mode="build" spin={false} resetKey={0} reserveRight={0} interactive={false} />
+      </div>
+    </div>
+  );
+}
+
+function FundedN() {
+  const k = Number(q.get("k") || 1);
+  const togo = Number(q.get("togo") || 0);
+  const sol = q.get("sol") || "";
+  const pk = H.parts[k - 1];
+  const nx = H.parts[k];
+  return (
+    <div className="pa-split">
+      <div className="pa-copy">
+        <span className="pa-eye">Robot #001 · update</span>
+        <h1>
+          Part {pad(k, 2)}
+          <br />
+          is funded.
+        </h1>
+        <p>
+          {pk.name}, {money(pk.usd)}, is solid on robot #001{sol ? `, with ${sol} SOL set aside for it` : ""}.{" "}
+          {nx ? `Next up: part ${pad(nx.n, 2)}, the ${nx.name.toLowerCase()}, ${money(nx.usd)}.` : "Every part is funded."}
+        </p>
+        <div className="pa-chips">
+          <span className="art-tape">
+            {pad(k, 2)}/{pad(H.parts.length, 2)} funded
+          </span>
+          {nx && (
+            <span>
+              Next · {nx.name} · {money(togo)} to go
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="pa-3d">
+        <Robot3D robot="humanoid" parts={H.parts} funded={k} toNextUsd={togo} mode="build" spin={false} resetKey={0} reserveRight={0} interactive={false} />
       </div>
     </div>
   );
