@@ -758,29 +758,34 @@ body::after {
   width: 1500px;
   height: 500px;
   display: grid;
-  grid-template-columns: 640px 1fr;
+  grid-template-columns: 500px 1fr;
+  gap: 10px;
+  padding: 0 170px;
+  box-sizing: border-box;
   background: var(--paper) var(--decor);
   background-size: 40px 40px;
   overflow: hidden;
 }
 .art-banner-l {
-  padding: 58px 0 0 64px;
+  padding: 62px 0 0 0;
 }
 .art-banner h1 {
   margin: 0 0 20px;
-  font-size: 62px;
+  font-size: 60px;
+  white-space: nowrap;
 }
 .art-banner p {
   margin: 0;
   font-family: var(--mono);
   font-size: 14px;
   line-height: 1.7;
-  max-width: 470px;
+  max-width: 440px;
   color: var(--soft);
 }
 .art-banner-r {
   height: 500px;
-  padding: 16px 24px 16px 0;
+  padding: 14px 0;
+  box-sizing: border-box;
 }
 
 /* ───────── engine parts in the drafting look ───────── */

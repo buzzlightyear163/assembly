@@ -1,7 +1,8 @@
 // Frames that scripts film into images (not pages anyone visits):
 //   /?__brand=og                         the 1200×630 share card
 //   /?__brand=pfp                        the 1000×1000 profile picture
-//   /?__brand=banner                     the 1500×500 X banner (bottom left kept empty for the profile picture)
+//   /?__brand=banner                     the 1500×500 X banner (bottom left kept empty for the profile picture; everything
+//                                        inside x 170–1330, because the X app on phones crops the sides)
 //   /?__brand=drawing&robot=dog&funded=5 one robot's sheet, for checking the drawings
 
 import { Mark } from "./Mark";
@@ -52,7 +53,7 @@ function Og() {
         </div>
       </div>
       <div className="art-og-r">
-        <Exploded robot={h} geom={GEOMS.humanoid} funded={6} price={money} intro={false} compact labels={false} />
+        <Exploded robot={h} geom={GEOMS.humanoid} funded={h.parts.length} price={money} intro={false} compact labels={false} />
         <span className="art-cap">Robot #001 · Humanoid · {money(bomTotal(h))}</span>
       </div>
     </div>
@@ -111,7 +112,7 @@ function Banner() {
         </p>
       </div>
       <div className="art-banner-r">
-        <Exploded robot={ROBOTS.humanoid} geom={geom} funded={6} price={money} toNext="$234" intro={false} />
+        <Exploded robot={ROBOTS.humanoid} geom={geom} funded={ROBOTS.humanoid.parts.length} price={money} intro={false} status={false} />
       </div>
     </div>
   );

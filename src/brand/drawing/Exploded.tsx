@@ -20,6 +20,7 @@ type Props = {
   compact?: boolean; // the robot alone, no label columns
   labels?: boolean;
   intro?: boolean; // play the glide for the funded parts on load
+  status?: boolean; // false: no Funded / Next / Ordered tags on the labels (for brand images, which must not show a status)
   className?: string;
   onPart?: (n: number) => void;
 };
@@ -84,7 +85,7 @@ function tapePath(x: number, y: number, w: number, h: number) {
   return `M${l[0]}L${r.join("L")}L${l.slice().reverse().join("L")}Z`;
 }
 
-export function Exploded({ robot, geom, funded, ordered = [], toNext, price, compact, labels = true, intro = true, className = "", onPart }: Props) {
+export function Exploded({ robot, geom, funded, ordered = [], toNext, price, compact, labels = true, intro = true, status = true, className = "", onPart }: Props) {
   const e = useGlide(funded, intro);
   const next = funded < robot.parts.length ? funded + 1 : 0;
   const parts = useMemo(() => new Map(robot.parts.map((p) => [p.n, p])), [robot]);
@@ -192,7 +193,7 @@ export function Exploded({ robot, geom, funded, ordered = [], toNext, price, com
         const isNext = co.part === next;
         const num = String(co.part).padStart(2, "0");
         const name = `${part.name}${part.qty > 1 ? ` ×${part.qty}` : ""}`;
-        const tag = isOrdered ? "ORDERED · RECEIPT" : on ? "FUNDED" : isNext ? `NEXT · ${toNext ?? price(part.usd)} TO GO` : "";
+        const tag = !status ? "" : isOrdered ? "ORDERED · RECEIPT" : on ? "FUNDED" : isNext ? `NEXT · ${toNext ?? price(part.usd)} TO GO` : "";
         const tfs = 11;
         const tw = tag.length * MONO_W * tfs + 14;
         const pr = price(part.usd);
