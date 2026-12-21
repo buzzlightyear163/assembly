@@ -49,10 +49,10 @@ export async function allStations(): Promise<{ stations: StationRow[]; solUsd: n
         const robot: RobotKind = own ? "humanoid" : (robotOf.get(c.mint) ?? "arm");
         const l = (await readJson<PotLedger>(`pots/${c.mint}.json`)) ?? newLedger(c.mint, robot);
         if (l.robot !== robot && !l.funded.length) l.robot = robot;
-        // Curve fees only count when they really go to ASSEMBLY's platform. $ASSEMBLY itself is launched outside it, so its
-        // pot holds only what is moved in by hand (recorded with its transaction on /receipts), never another platform's fees.
+        // Curve fees only count when they really go to ASSEMBLY's own platform. Anything else (like $ASSEMBLY itself, launched
+        // outside it) holds only what is moved in by hand, recorded with its transaction on /receipts, never another platform's fees.
         const ourPlatform = ownPlatformId()?.toBase58() ?? null;
-        const curveFee = own && c.platformId !== ourPlatform ? 0 : c.platformFeeSol;
+        const curveFee = ourPlatform && c.platformId === ourPlatform ? c.platformFeeSol : 0;
         if (advance(l, curveFee, price.usd)) await putJson(`pots/${c.mint}.json`, l);
         rows.push({
           mint: c.mint,

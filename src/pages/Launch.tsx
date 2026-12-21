@@ -72,7 +72,8 @@ function readImage(file: File): Promise<string> {
 
 export default function Launch() {
   const { publicKey } = useWallet();
-  const { openWallet, solUsd, toast } = useSite();
+  const { openWallet, solUsd, toast, config } = useSite();
+  const platformLive = !config || !!config.platform?.own;
   const sendTx = useSendTx();
 
   const [name, setName] = useState("");
@@ -408,8 +409,10 @@ export default function Launch() {
                   </Link>
                 </div>
               ) : (
-                <button className="btn-primary wide" disabled={(!!publicKey && !ready) || busy} onClick={launch}>
-                  {!publicKey
+                <button className="btn-primary wide" disabled={!platformLive || (!!publicKey && !ready) || busy} onClick={launch}>
+                  {!platformLive
+                    ? "Opens with the platform"
+                    : !publicKey
                     ? "Connect a wallet"
                     : busy
                       ? "Launching…"
@@ -434,6 +437,11 @@ export default function Launch() {
                 </ol>
               )}
               {err && <p className="err">{err}</p>}
+              {!platformLive && (
+                <p className="hint small">
+                  Launching here opens once {BRAND.name}'s own platform is on chain, so every coin's fees really reach its parts pot. Until then, ${BRAND.ticker} builds robot #001.
+                </p>
+              )}
               <p className="hint small">Your wallet signs once. The coin, its pool and the dev buy are created in that one transaction.</p>
             </Panel>
           </aside>

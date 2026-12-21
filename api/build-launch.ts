@@ -83,6 +83,8 @@ export async function buildLaunch(b: Record<string, any>, opts: { mint?: Keypair
 
 export default handle(async (req) => {
   const b = body(req);
+  // A coin launched before the platform exists would land on Raydium's platform, and its fees would never reach a parts pot.
+  if (!(await activePlatform()).own) throw new HttpError(409, "Launches open once ASSEMBLY's platform is on chain.");
   const out = await buildLaunch(b);
   return { tx: txToBase64(out.tx), mint: out.mint, poolId: out.poolId, platformId: out.platformId, lastValidBlockHeight: out.lastValidBlockHeight };
 });
