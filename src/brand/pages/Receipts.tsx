@@ -168,7 +168,7 @@ function AdminDesk({ stations }: { stations: List["stations"] }) {
     try {
       const b = await sign({ kind: "harvest", mint, sol: Number(sol), tx: htx.trim() });
       await postJSON("/api/orders", b);
-      toast("Harvest recorded.");
+      toast("Recorded on the station.");
       setSol("");
       setHtx("");
     } catch (e: any) {
@@ -236,19 +236,20 @@ function AdminDesk({ stations }: { stations: List["stations"] }) {
           Mark as Ordered
         </button>
 
-        <h4 className="admin-h">Record an LP fee harvest</h4>
+        <h4 className="admin-h">Record SOL moved into a pot</h4>
+        <p className="hint">LP fees harvested after graduation, or $ASSEMBLY's fees moved in for robot #001.</p>
         <div className="row2">
           <label className="field">
-            <span className="field-l">SOL harvested for this station</span>
+            <span className="field-l">SOL moved into this station's pot</span>
             <input className="input" inputMode="decimal" value={sol} onChange={(e) => setSol(e.target.value)} />
           </label>
           <label className="field">
-            <span className="field-l">Harvest transaction</span>
+            <span className="field-l">Transaction</span>
             <input className="input" value={htx} onChange={(e) => setHtx(e.target.value)} />
           </label>
         </div>
         <button className="btn-ink" disabled={busy || !sol || !htx} onClick={saveHarvest}>
-          Record harvest
+          Record it
         </button>
         {err && <p className="err">{err}</p>}
       </div>

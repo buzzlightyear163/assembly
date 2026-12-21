@@ -4,7 +4,7 @@
 import { ROBOTS, advance, newLedger, stationState, type Order, type PotLedger, type RobotKind, type StationState } from "../../shared/robots";
 import { ourCoins } from "../coins";
 import { loadCoins, type CoinRow } from "./coins";
-import { solUsd, tokenCa, treasuryWallet } from "./solana";
+import { ownPlatformId, solUsd, tokenCa, treasuryWallet } from "./solana";
 import { cached, listJson, putJson, readJson } from "./store";
 
 export type Registry = { mint: string; at: number; robot?: RobotKind };
@@ -49,7 +49,11 @@ export async function allStations(): Promise<{ stations: StationRow[]; solUsd: n
         const robot: RobotKind = own ? "humanoid" : (robotOf.get(c.mint) ?? "arm");
         const l = (await readJson<PotLedger>(`pots/${c.mint}.json`)) ?? newLedger(c.mint, robot);
         if (l.robot !== robot && !l.funded.length) l.robot = robot;
-        if (advance(l, c.platformFeeSol, price.usd)) await putJson(`pots/${c.mint}.json`, l);
+        // Curve fees only count when they really go to ASSEMBLY's platform. $ASSEMBLY itself is launched outside it, so its
+        // pot holds only what is moved in by hand (recorded with its transaction on /receipts), never another platform's fees.
+        const ourPlatform = ownPlatformId()?.toBase58() ?? null;
+        const curveFee = own && c.platformId !== ourPlatform ? 0 : c.platformFeeSol;
+        if (advance(l, curveFee, price.usd)) await putJson(`pots/${c.mint}.json`, l);
         rows.push({
           mint: c.mint,
           number: 0,

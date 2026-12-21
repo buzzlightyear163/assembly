@@ -3,7 +3,7 @@
 ## Namn, ticker, handle och domän
 - Nuvarande: ASSEMBLY ($ASSEMBLY) – Every coin builds a robot.
 - Alternativ: PARTS ($PARTS) – Fees in, parts out. · BUILT ($BUILT) – Every coin gets a robot. · BOM ($BOM) – The parts list is the roadmap. · CHASSIS ($CHASSIS) – Every robot starts with a frame.
-- Handle: @AssemblyFloor · @useassembly · @assemblyhq · @assemblyfun
+- Handle: @UseAssemblyHq (valt)
 - Domän: assemblyfloor.xyz (köpt, kopplad till sajten)
 - Visningsnamn: ASSEMBLY
 
@@ -43,7 +43,7 @@ One coin, one robot, every part on the record.
 ```
 Svar 1, CA (120 tecken):
 ```text
-CA: [CA]
+CA: 5ZVCsEbD8Yfy4zBCmjmEoBxf8o5HhnDaTp9hs3Bkxg5P
 
 The only $ASSEMBLY contract. Robot #001's parts pot is on its station.
 ```
@@ -51,7 +51,7 @@ The only $ASSEMBLY contract. Robot #001's parts pot is on its station.
 ## Efter launch
 1. Första timmarna – CA och kärnan (244 tecken)
 ```text
-CA: [CA]
+CA: 5ZVCsEbD8Yfy4zBCmjmEoBxf8o5HhnDaTp9hs3Bkxg5P
 
 Launch a coin on ASSEMBLY and it gets a robot to pay for, one real part at a time. Ours is robot #001, the humanoid: 21 parts, $4,312, priced from its public parts list.
 

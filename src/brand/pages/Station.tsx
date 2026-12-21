@@ -89,7 +89,11 @@ export default function Station() {
   const marks = new Map(s.marks.map((m) => [m.n, m]));
   const log = [
     ...s.marks.map((m) => ({ at: m.at, text: `Part ${pad(m.n, 2)} ${r.parts.find((p) => p.n === m.n)?.name ?? ""} funded`, sub: `${m.sol.toFixed(3)} SOL set aside at SOL $${m.solUsd.toFixed(2)}`, href: undefined as string | undefined })),
-    ...s.harvests.map((h) => ({ at: h.at, text: `LP fees harvested · ${h.sol.toFixed(3)} SOL`, sub: "From the locked liquidity", href: `https://solscan.io/tx/${h.tx}` })),
+    ...s.harvests.map((h) =>
+      st.own
+        ? { at: h.at, text: `Fees moved into the pot · ${h.sol.toFixed(3)} SOL`, sub: `From $${c.symbol}'s fees · transaction on Solscan`, href: `https://solscan.io/tx/${h.tx}` }
+        : { at: h.at, text: `LP fees harvested · ${h.sol.toFixed(3)} SOL`, sub: "From the locked liquidity", href: `https://solscan.io/tx/${h.tx}` },
+    ),
     ...data.orders.map((o) => ({ at: o.at, text: `Part ${pad(o.part, 2)} ordered · ${o.supplier}`, sub: `Order ${o.ref} · ${money(o.usd)}`, href: o.receipt })),
     ...(c.createdAt ? [{ at: c.createdAt, text: "Station opened", sub: `${r.name} · ${r.design}`, href: undefined }] : []),
   ].sort((a, b) => b.at - a.at);

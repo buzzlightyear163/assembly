@@ -65,7 +65,8 @@ export const COPY: Copy = {
     ours: "Station on ASSEMBLY",
     tokenNote: (
       <>
-        <b>ASSEMBLY's own coin.</b> It builds robot #001, the humanoid, from its own fees, part by part, like every station here.
+        <b>ASSEMBLY's own coin.</b> It builds robot #001, the humanoid, part by part. Its fees are moved into the pot by hand, and every move is on the receipts page
+        with its transaction.
       </>
     ),
     proofNote: (

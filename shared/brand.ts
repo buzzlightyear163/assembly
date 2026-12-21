@@ -9,8 +9,8 @@ export const BRAND = {
   description:
     "A launchpad on Raydium LaunchLab where every coin builds its own robot. Pick an arm, a robot dog or a humanoid with a real parts list, and the coin's fees fund it part by part.",
   domain: "assemblyfloor.xyz", // without https://. SITE_URL in Vercel overrides it
-  x: "AssemblyFloor", // X handle without @. X_URL in Vercel overrides the link
-  ca: "", // the project's own coin. TOKEN_CA in Vercel overrides it. Shown only once it exists on chain
+  x: "UseAssemblyHq", // X handle without @. X_URL in Vercel overrides the link
+  ca: "5ZVCsEbD8Yfy4zBCmjmEoBxf8o5HhnDaTp9hs3Bkxg5P", // the project's own coin. TOKEN_CA in Vercel overrides it. Shown only once it exists on chain
 };
 
 // The first coin launched through this platform, kept on the site as proof the launch flow works.
