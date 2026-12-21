@@ -27,6 +27,7 @@ const TITLES: Record<string, string> = {
   "/launch": `Launch a robot · ${BRAND.name}`,
   "/live": `The floor · ${BRAND.name}`,
   "/rewards": `Receipts · ${BRAND.name}`,
+  "/receipts": `Receipts · ${BRAND.name}`,
   "/docs": `Docs · ${BRAND.name}`,
   "/setup": `Setup · ${BRAND.name}`,
 };
@@ -69,6 +70,7 @@ applyFonts(ACTIVE_FONTS).then(() => {
                   <Route path="/live" element={<Explore />} />
                   <Route path="/c/:mint" element={<CoinPage />} />
                   <Route path="/rewards" element={<Rewards />} />
+                  <Route path="/receipts" element={<Rewards />} />
                   <Route path="/docs" element={<Docs />} />
                   <Route path="/how-it-works" element={<Docs />} />
                   <Route path="/setup" element={<Setup />} />
