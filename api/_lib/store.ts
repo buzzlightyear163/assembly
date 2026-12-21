@@ -34,7 +34,7 @@ export async function readJson<T>(path: string): Promise<T | null> {
   if (!hasStore()) return null;
   try {
     const h = await head(path);
-    const r = await fetch(`${h.url}?v=${Date.now()}`, { cache: "no-store" });
+    const r = await fetch(`${h.url}?v=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
     if (!r.ok) return null;
     return (await r.json()) as T;
   } catch {
@@ -51,7 +51,7 @@ export async function listJson<T>(prefix: string, limit = 500): Promise<T[]> {
     const jsons = await Promise.all(
       page.blobs.map(async (b) => {
         try {
-          const r = await fetch(b.url, { cache: "no-store" });
+          const r = await fetch(b.url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
           return (await r.json()) as T;
         } catch {
           return null;

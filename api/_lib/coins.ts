@@ -133,7 +133,7 @@ export async function loadCoins(mints: string[], opts: { withScans?: boolean } =
   const grads = rows.filter((r) => r.status === "graduated");
   await chunked(grads, 30, async (c) => {
     try {
-      const r = await fetch(`https://api.dexscreener.com/tokens/v1/solana/${c.map((x) => x.mint).join(",")}`);
+      const r = await fetch(`https://api.dexscreener.com/tokens/v1/solana/${c.map((x) => x.mint).join(",")}`, { signal: AbortSignal.timeout(6000) });
       const pairs: any[] = await r.json();
       for (const row of c) {
         const best = pairs.filter((p) => p?.baseToken?.address === row.mint).sort((a, b) => (b?.liquidity?.usd || 0) - (a?.liquidity?.usd || 0))[0];

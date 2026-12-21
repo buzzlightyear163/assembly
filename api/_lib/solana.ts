@@ -140,7 +140,7 @@ export function treasuryWallet(): string | null {
 // JSON-RPC helpers.
 async function rpcOne(method: string, params: unknown[]): Promise<{ ok: boolean; result: any }> {
   try {
-    const r = await fetch(RPC_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+    const r = await fetch(RPC_URL, { signal: AbortSignal.timeout(9000), method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
     const j: any = await r.json().catch(() => null);
     if (j && "result" in j && !j.error) return { ok: true, result: j.result };
   } catch {}
@@ -221,7 +221,7 @@ export function body(req: VercelRequest): Record<string, any> {
 }
 
 export async function launchApi<T = any>(path: string): Promise<T> {
-  const r = await fetch(`${LAUNCH_API}${path}`, { headers: { accept: "application/json" } });
+  const r = await fetch(`${LAUNCH_API}${path}`, { signal: AbortSignal.timeout(9000), headers: { accept: "application/json" } });
   if (!r.ok) throw new Error(`LaunchLab API ${r.status}`);
   const j: any = await r.json();
   if (!j?.success) throw new Error("LaunchLab API returned no data");
@@ -230,12 +230,12 @@ export async function launchApi<T = any>(path: string): Promise<T> {
 
 export async function solUsd(): Promise<{ usd: number; change24h: number | null }> {
   try {
-    const r = await fetch("https://api-v3.raydium.io/mint/price?mints=So11111111111111111111111111111111111111112");
+    const r = await fetch("https://api-v3.raydium.io/mint/price?mints=So11111111111111111111111111111111111111112", { signal: AbortSignal.timeout(5000) });
     const j: any = await r.json();
     const usd = Number(j?.data?.So11111111111111111111111111111111111111112);
     if (usd > 0) return { usd, change24h: null };
   } catch {}
-  const r = await fetch("https://api.coinbase.com/v2/prices/SOL-USD/spot");
+  const r = await fetch("https://api.coinbase.com/v2/prices/SOL-USD/spot", { signal: AbortSignal.timeout(5000) });
   const j: any = await r.json();
   return { usd: Number(j?.data?.amount), change24h: null };
 }
