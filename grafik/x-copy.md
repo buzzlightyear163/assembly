@@ -204,3 +204,22 @@ Take it apart yourself: assemblyfloor.xyz
 
 Turn it, zoom in, point at any part. Switch to Build to see where it stands today: every part dashed, part 01 next.
 ```
+
+
+## Uppdatering: golvet är öppet · bild: update.png
+```text
+ASSEMBLY update: the floor is open.
+
+ASSEMBLY's own platform is now on chain. Anyone can launch a coin and pick a robot to build: an arm, a robot dog or a humanoid. 1% of every trade on that coin goes into its own parts pot.
+
+Launch a robot: assemblyfloor.xyz/launch
+
+Where things stand:
+→ Station 001 is $ASSEMBLY, building robot #001, the humanoid
+→ 00/21 parts funded. Next up: part 01, the $39 torso frame
+→ Every Funded part, every order and every receipt shows on its station
+
+The first coin launched on the platform becomes station 002.
+
+Every coin builds a robot.
+```

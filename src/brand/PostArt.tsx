@@ -8,6 +8,7 @@
 //   costs    where robot #001's $4,312 goes
 //   plan     robot #001's build in three stages, and where it is now (part 01)
 //   apart    robot #001 pulled apart in 3D, every part in place of the finished drawing
+//   update   the floor is open: what is live now, and where robot #001 stands (00/21, part 01 next)
 // Nothing here shows a status that isn't true: only part01 shows one, and it is the state robot #001 is in.
 // part01, finished and apart use the 3D view, so film them with WebGL on (scripts/post_art.py does) and ?shot=1.
 
@@ -33,6 +34,7 @@ export default function PostArt() {
       {n === "costs" && <Costs />}
       {n === "plan" && <Plan />}
       {n === "apart" && <Apart />}
+      {n === "update" && <Update />}
       <Foot />
     </div>
   );
@@ -349,6 +351,54 @@ function Apart() {
       </div>
       <div className="pa-3d">
         <Robot3D robot="humanoid" parts={H.parts} funded={H.parts.length} toNextUsd={0} mode="exploded" spin={false} resetKey={0} reserveRight={0} interactive={false} zoom={1.22} />
+      </div>
+    </div>
+  );
+}
+
+function Update() {
+  const items: [string, string, boolean][] = [
+    ["Site", "assemblyfloor.xyz, every station read from the chain", true],
+    ["Platform", "ASSEMBLY's own LaunchLab platform, 1% of every trade to the coin's parts pot", true],
+    ["Launches", "Open to anyone: pick an arm, a robot dog or a humanoid", true],
+    ["Robot #001", `$ASSEMBLY's humanoid · 00/21 funded · next: 01 ${H.parts[0].name}, ${money(H.parts[0].usd)}`, false],
+  ];
+  return (
+    <div className="pa-upd">
+      <div className="pa-upd-l">
+        <span className="pa-eye">Update · station 001</span>
+        <h1>
+          The floor
+          <br />
+          is open.
+        </h1>
+        <ul className="pa-checks">
+          {items.map(([k, v, done]) => (
+            <li key={k} className={done ? "done" : "next"}>
+              <span className="pa-ck">{done ? "✓" : "→"}</span>
+              <b>{k}</b>
+              <span>{v}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="pa-upd-r">
+        {ROBOT_ORDER.map((k) => {
+          const r = ROBOTS[k];
+          return (
+            <div key={k} className="pa-mini">
+              <div className="pa-mini-dw">
+                <Exploded robot={r} geom={GEOMS[k]} funded={r.parts.length} price={money} intro={false} compact labels={false} />
+              </div>
+              <div>
+                <b>{r.name}</b>
+                <span className="mono">
+                  {money(bomTotal(r))} · {r.parts.length} parts
+                </span>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
